@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 20:16+0100\n"
+"POT-Creation-Date: 2026-10-31 08:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,14 +17,71 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-#: keepwise/settings/base.py:81
+
+#: apps/organization/models.py:6 apps/users/models.py:41
+msgid "name"
+msgstr ""
+
+#: apps/organization/models.py:9 apps/organization/models.py:10
+msgid "organization"
+msgstr ""
+
+#: apps/users/managers.py:8
+msgid "The given email must be set"
+msgstr ""
+
+#: apps/users/managers.py:21
+msgid "Superuser must have is_staff=True."
+msgstr ""
+
+#: apps/users/managers.py:23
+msgid "Superuser must have is_superuser=True."
+msgstr ""
+
+#: apps/users/models.py:12
+msgid "Administrator"
+msgstr ""
+
+#: apps/users/models.py:13
+msgid "Member"
+msgstr ""
+
+#: apps/users/models.py:16
+msgid "email address"
+msgstr ""
+
+#: apps/users/models.py:18
+msgid "role"
+msgstr ""
+
+#: apps/users/models.py:27
+msgid "user"
+msgstr ""
+
+#: apps/users/models.py:28
+msgid "users"
+msgstr ""
+
+#: apps/users/models.py:46
+msgid "members"
+msgstr ""
+
+#: apps/users/models.py:50
+msgid "team"
+msgstr ""
+
+#: apps/users/models.py:51
+msgid "teams"
+msgstr ""
+
+#: keepwise/settings/base.py:87
 msgid "Spanish"
 msgstr ""
 
-#: keepwise/settings/base.py:81
+#: keepwise/settings/base.py:87
 msgid "English"
 msgstr ""
 
-#: keepwise/urls.py:21 keepwise/urls.py:22 keepwise/urls.py:23
+#: keepwise/urls.py:22 keepwise/urls.py:23 keepwise/urls.py:24
 msgid "KeepWise administration"
 msgstr ""

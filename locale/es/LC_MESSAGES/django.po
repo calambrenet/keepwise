@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 20:16+0100\n"
+"POT-Creation-Date: 2026-10-31 08:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,14 +18,71 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
 "1 : 2;\n"
-#: keepwise/settings/base.py:81
+
+#: apps/organization/models.py:6 apps/users/models.py:41
+msgid "name"
+msgstr "nombre"
+
+#: apps/organization/models.py:9 apps/organization/models.py:10
+msgid "organization"
+msgstr "organización"
+
+#: apps/users/managers.py:8
+msgid "The given email must be set"
+msgstr "Debe indicar una dirección de correo electrónico"
+
+#: apps/users/managers.py:21
+msgid "Superuser must have is_staff=True."
+msgstr "El superusuario debe tener is_staff=True."
+
+#: apps/users/managers.py:23
+msgid "Superuser must have is_superuser=True."
+msgstr "El superusuario debe tener is_superuser=True."
+
+#: apps/users/models.py:12
+msgid "Administrator"
+msgstr "Administrador"
+
+#: apps/users/models.py:13
+msgid "Member"
+msgstr "Miembro"
+
+#: apps/users/models.py:16
+msgid "email address"
+msgstr "dirección de correo electrónico"
+
+#: apps/users/models.py:18
+msgid "role"
+msgstr "rol"
+
+#: apps/users/models.py:27
+msgid "user"
+msgstr "usuario"
+
+#: apps/users/models.py:28
+msgid "users"
+msgstr "usuarios"
+
+#: apps/users/models.py:46
+msgid "members"
+msgstr "miembros"
+
+#: apps/users/models.py:50
+msgid "team"
+msgstr "equipo"
+
+#: apps/users/models.py:51
+msgid "teams"
+msgstr "equipos"
+
+#: keepwise/settings/base.py:87
 msgid "Spanish"
 msgstr "español"
 
-#: keepwise/settings/base.py:81
+#: keepwise/settings/base.py:87
 msgid "English"
 msgstr "inglés"
 
-#: keepwise/urls.py:21 keepwise/urls.py:22 keepwise/urls.py:23
+#: keepwise/urls.py:22 keepwise/urls.py:23 keepwise/urls.py:24
 msgid "KeepWise administration"
 msgstr "Administración de KeepWise"
