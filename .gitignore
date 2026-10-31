@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+private-docs/
+.DS_Store
+.pytest_cache/
+.ruff_cache/
+staticfiles/
+.agents
+skills-lock.json
+AGENTS.md
+CLAUDE.md
+.opencode
+.claude
+openspec
