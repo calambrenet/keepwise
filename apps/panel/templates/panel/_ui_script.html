@@ -1,0 +1,34 @@
+<script>
+  (() => {
+    const closeMenus = (except) => {
+      document.querySelectorAll("details.menu[open]").forEach((menu) => {
+        if (menu !== except) menu.removeAttribute("open");
+      });
+    };
+    document.addEventListener("click", (event) => {
+      const themeOption = event.target.closest("[data-theme-option]");
+      if (themeOption) {
+        window.kwSetTheme(themeOption.dataset.themeOption);
+        closeMenus();
+        return;
+      }
+      const dismiss = event.target.closest("[data-dismiss]");
+      if (dismiss) {
+        dismiss.closest(".toast")?.remove();
+        return;
+      }
+      closeMenus(event.target.closest("details.menu"));
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const open = document.querySelector("details.menu[open]");
+      if (open) {
+        open.removeAttribute("open");
+        open.querySelector("summary")?.focus();
+      }
+    });
+    document.querySelectorAll(".toast[data-autohide]").forEach((toast) => {
+      setTimeout(() => toast.remove(), 5000);
+    });
+  })();
+</script>

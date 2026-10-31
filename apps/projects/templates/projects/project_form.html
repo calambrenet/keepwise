@@ -1,17 +1,73 @@
 {% extends "panel/base.html" %}
 {% load i18n %}
 {% block title %}{% if object %}{% translate "Edit project" %}{% else %}{% translate "Create project" %}{% endif %} · {% translate "KeepWise" %}{% endblock %}
+{% block breadcrumbs %}
+  <nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
+    <a href="{% url 'project_list' %}">{% translate "Projects" %}</a>{% include "panel/icons/chevron-right.svg" %}
+    {% if object %}<a href="{% url 'project_detail' object.client.slug object.slug %}">{{ object.name }}</a>{% include "panel/icons/chevron-right.svg" %}<span>{% translate "Edit" %}</span>{% else %}<span>{% translate "New" %}</span>{% endif %}
+  </nav>
+{% endblock %}
+{% block page_title %}{% if object %}{% translate "Edit project" %}{% else %}{% translate "Create project" %}{% endif %}{% endblock %}
 {% block content %}
-  <div class="w-full rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
-    <h1 class="mb-6 text-2xl font-semibold">{% if object %}{% translate "Edit project" %}{% else %}{% translate "Create project" %}{% endif %}</h1>
-    <form method="post">
+  <div class="grid items-start gap-6 lg:grid-cols-3">
+    <form class="card lg:col-span-2" method="post" novalidate>
       {% csrf_token %}
-      {% include "panel/_form_fields.html" %}
-      <div class="flex items-center gap-4">
-        <button class="rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" type="submit">{% if object %}{% translate "Save changes" %}{% else %}{% translate "Create project" %}{% endif %}</button>
-        <a class="text-slate-700 underline" href="{% url 'project_list' %}">{% translate "Cancel" %}</a>
+      <div class="card-body">{% include "panel/_form_fields.html" %}</div>
+      <div class="card-footer">
+        <a class="btn btn-ghost" href="{% if object %}{% url 'project_detail' object.client.slug object.slug %}{% else %}{% url 'project_list' %}{% endif %}">{% translate "Cancel" %}</a>
+        <button class="btn btn-primary" type="submit">{% if object %}{% translate "Save changes" %}{% else %}{% translate "Create project" %}{% endif %}</button>
       </div>
     </form>
+    <aside class="space-y-4 lg:sticky lg:top-20">
+      <section class="card">
+        <div class="card-body space-y-3">
+          <h2 class="card-title">{% translate "Project identifier" %}</h2>
+          <code id="project-identifier" class="block truncate rounded-lg bg-surface-muted px-3 py-2 text-fg ring-1 ring-border ring-inset">{% if object %}{{ object.full_slug }}{% else %}{% translate "client" %}/{% translate "project" %}{% endif %}</code>
+          <p class="text-[0.8125rem] leading-relaxed text-fg-muted">{% translate "AI agents use it to ask for this project's context:" %}</p>
+          <code class="block truncate text-[0.75rem] text-fg-muted">contexto_proyecto("<span data-identifier>{% if object %}{{ object.full_slug }}{% else %}{% translate "client" %}/{% translate "project" %}{% endif %}</span>")</code>
+          <div class="alert bg-warning-soft text-warning">{% include "panel/icons/alert.svg" %}<p>{% translate "The slug cannot be changed after the project is created." %}</p></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-body space-y-3">
+          <h2 class="card-title">{% translate "Writing for the AI" %}</h2>
+          <p class="text-[0.8125rem] leading-relaxed text-fg-muted">{% translate "The description and the stack are part of the context agents receive. The more concrete, the better." %}</p>
+          <dl class="space-y-2.5 text-[0.8125rem]">
+            <div><dt class="font-medium">{% translate "Description" %}</dt><dd class="text-fg-muted">{% translate "What the project does, for whom, and anything a newcomer should know." %}</dd></div>
+            <div><dt class="font-medium">{% translate "Stack" %}</dt><dd class="text-fg-muted">{% translate "Languages, frameworks, database and where it runs. For example: Django 6, PostgreSQL 17, Hetzner." %}</dd></div>
+          </dl>
+        </div>
+      </section>
+      {% if object %}
+        <section class="card">
+          <div class="card-body space-y-3">
+            <h2 class="card-title">{% translate "In this project" %}</h2>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-lg bg-surface-muted px-3 py-2.5"><p class="text-xl font-semibold tabular-nums">{{ object.memberships.count }}</p><p class="text-[0.8125rem] text-fg-muted">{% translate "Members" %}</p></div>
+              <div class="rounded-lg bg-surface-muted px-3 py-2.5"><p class="text-xl font-semibold tabular-nums">{{ object.repositories.count }}</p><p class="text-[0.8125rem] text-fg-muted">{% translate "Repositories" %}</p></div>
+            </div>
+            <a class="link inline-flex items-center gap-1 text-[0.8125rem]" href="{% url 'project_detail' object.client.slug object.slug %}">{% translate "Manage members and repositories" %}{% include "panel/icons/arrow-right.svg" %}</a>
+          </div>
+        </section>
+      {% endif %}
+    </aside>
   </div>
   {% if not object %}{% include "projects/_slug_prefill.html" %}{% endif %}
+  {{ client_slugs|json_script:"client-slugs" }}
+  <script>
+    (() => {
+      const slugs = JSON.parse(document.getElementById("client-slugs").textContent);
+      const client = document.getElementById("id_client");
+      const slug = document.getElementById("id_slug");
+      const targets = [document.getElementById("project-identifier"), ...document.querySelectorAll("[data-identifier]")];
+      const update = () => {
+        const value = `${slugs[client.value] || "{{ _('client')|escapejs }}"}/${slug.value || "{{ _('project')|escapejs }}"}`;
+        targets.forEach((target) => { target.textContent = value; });
+      };
+      client.addEventListener("change", update);
+      slug.addEventListener("input", update);
+      document.getElementById("id_name")?.addEventListener("input", update);
+      update();
+    })();
+  </script>
 {% endblock %}

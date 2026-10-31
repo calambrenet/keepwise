@@ -1,24 +1,22 @@
 {% extends "panel/base.html" %}
 {% load i18n %}
 {% block title %}{% translate "Users" %} · {% translate "KeepWise" %}{% endblock %}
+{% block page_title %}{% translate "Users" %}{% endblock %}
+{% block page_description %}<p class="page-description">{% translate "People who can sign in to KeepWise. Deactivate users instead of deleting them." %}</p>{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'user_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create user" %}</a>{% endblock %}
 {% block content %}
-  <div class="mb-6 flex items-center justify-between gap-4">
-    <h1 class="text-2xl font-semibold">{% translate "Users" %}</h1>
-    <a class="rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" href="{% url 'user_create' %}">{% translate "Create user" %}</a>
-  </div>
-  <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-    <table class="w-full text-left text-sm">
-      <thead class="border-b border-slate-200 bg-slate-50">
+  <div class="card overflow-x-auto">
+    <table class="table">
+      <thead>
         <tr>
-          <th class="px-4 py-3 font-medium">{% translate "Email" %}</th>
-          <th class="px-4 py-3 font-medium">{% translate "Name" %}</th>
-          <th class="px-4 py-3 font-medium">{% translate "Role" %}</th>
-          <th class="px-4 py-3 font-medium">{% translate "Status" %}</th>
-          <th class="px-4 py-3 font-medium">{% translate "Last login" %}</th>
-          <th class="px-4 py-3 font-medium">{% translate "Actions" %}</th>
+          <th scope="col">{% translate "User" %}</th>
+          <th scope="col">{% translate "Role" %}</th>
+          <th scope="col">{% translate "Status" %}</th>
+          <th scope="col">{% translate "Last login" %}</th>
+          <th scope="col" class="cell-actions"><span class="sr-only">{% translate "Actions" %}</span></th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-200">
+      <tbody>
         {% for user in users %}{% include "users/_user_row.html" %}{% endfor %}
       </tbody>
     </table>

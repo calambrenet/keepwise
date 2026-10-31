@@ -18,3 +18,9 @@ class TeamForm(forms.ModelForm):
         if self.instance.pk:
             members = members | self.instance.members.all()
         self.fields["members"].queryset = members.order_by("email")
+        self.fields["members"].label_from_instance = user_choice_label
+
+
+def user_choice_label(user):
+    full_name = user.get_full_name()
+    return f"{full_name} — {user.email}" if full_name else user.email

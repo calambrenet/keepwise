@@ -196,3 +196,37 @@ def test_project_navigation_by_role(client, admin, member):
     admin_content = client.get(reverse("home")).content.decode()
     assert reverse("project_list") in admin_content
     assert reverse("client_list") in admin_content
+
+
+def test_empty_client_list_shows_empty_state(client, admin):
+    client.force_login(admin)
+
+    content = client.get(
+        reverse("client_list"), HTTP_ACCEPT_LANGUAGE="en"
+    ).content.decode()
+
+    assert "No clients yet." in content
+    assert reverse("client_create") in content
+
+
+def test_client_select_empty_option_is_translated(client, admin, client_record):
+    client.force_login(admin)
+
+    content = client.get(
+        reverse("project_create"), HTTP_ACCEPT_LANGUAGE="es"
+    ).content.decode()
+
+    assert '<option value="" selected>Selecciona un cliente</option>' in content
+
+
+def test_project_form_previews_identifier(client, admin, project):
+    client.force_login(admin)
+
+    create = client.get(reverse("project_create")).content.decode()
+    edit = client.get(
+        reverse("project_edit", args=[project.client.slug, project.slug])
+    ).content.decode()
+
+    assert f'"{project.client.pk}": "{project.client.slug}"' in create
+    assert 'id="project-identifier"' in create
+    assert project.full_slug in edit

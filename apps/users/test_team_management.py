@@ -119,3 +119,14 @@ def test_delete_team_keeps_users(client, admin, member):
     assert response.status_code == 302
     assert not Team.objects.filter(pk=team.pk).exists()
     assert get_user_model().objects.filter(pk__in=[admin.pk, member.pk]).count() == 2
+
+
+def test_empty_team_list_shows_empty_state(client, admin):
+    client.force_login(admin)
+
+    content = client.get(
+        reverse("team_list"), HTTP_ACCEPT_LANGUAGE="en"
+    ).content.decode()
+
+    assert "No teams yet." in content
+    assert reverse("team_create") in content

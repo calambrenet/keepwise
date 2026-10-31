@@ -53,7 +53,7 @@ def test_user_list_shows_all_fields(client, admin, member):
     content = response.content.decode()
 
     assert response.status_code == 200
-    for text in ["Email", "Name", "Role", "Status", "Last login"]:
+    for text in ["User", "Role", "Status", "Last login"]:
         assert text in content
     assert member.email in content
     assert member.get_full_name() in content
@@ -259,3 +259,57 @@ def test_last_admin_cannot_be_deactivated(client, admin):
     admin.refresh_from_db()
     assert admin.is_active
     assert "At least one active administrator is required." in response.content.decode()
+
+
+def test_deactivate_returns_row_with_inactive_badge(client, admin, member):
+    client.force_login(admin)
+
+    response = client.post(
+        reverse("user_toggle_active", args=[member.pk]),
+        HTTP_ACCEPT_LANGUAGE="en",
+        HTTP_HX_REQUEST="true",
+    )
+    content = response.content.decode()
+
+    assert content.lstrip().startswith(f'<tr id="user-{member.pk}">')
+    assert '<span class="badge badge-neutral badge-dot">Inactive</span>' in content
+    assert "<html" not in content
+
+
+def test_user_create_explains_invitation(client, admin):
+    client.force_login(admin)
+
+    content = client.get(
+        reverse("user_create"), HTTP_ACCEPT_LANGUAGE="en"
+    ).content.decode()
+
+    assert "The link is valid for 3 days." in content
+
+
+def test_user_edit_lists_projects_and_teams(client, admin, member):
+    from apps.projects.models import Client as ClientRecord
+    from apps.projects.models import Membership, Project
+    from apps.users.models import Team
+
+    record = ClientRecord.objects.create(name="Cliente X", slug="cliente-x")
+    project = Project.objects.create(client=record, name="App gestión", slug="app")
+    Membership.objects.create(user=member, project=project, role="lead")
+    Team.objects.create(name="Backend").members.add(member)
+    client.force_login(admin)
+
+    content = client.get(
+        reverse("user_edit", args=[member.pk]), HTTP_ACCEPT_LANGUAGE="en"
+    ).content.decode()
+
+    assert reverse("project_detail", args=["cliente-x", "app"]) in content
+    assert "Lead" in content
+    assert "Backend" in content
+
+
+def test_user_edit_keeps_signed_in_user_in_layout(client, admin, member):
+    client.force_login(admin)
+
+    response = client.get(reverse("user_edit", args=[member.pk]))
+
+    assert response.context["user"] == admin
+    assert reverse("client_list") in response.content.decode()

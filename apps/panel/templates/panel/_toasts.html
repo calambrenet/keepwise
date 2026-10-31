@@ -1,0 +1,20 @@
+{% load i18n %}
+{% if messages %}
+  <div class="pointer-events-none fixed inset-x-4 top-4 z-50 flex flex-col gap-2 sm:inset-x-auto sm:top-18 sm:right-6 sm:w-96">
+    {% for message in messages %}
+      <div class="toast" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}"{% if message.level_tag == 'success' or message.level_tag == 'info' %} data-autohide{% endif %}>
+        {% if message.level_tag == 'error' %}
+          <span class="toast-icon bg-danger-soft text-danger">{% include "panel/icons/alert.svg" %}</span>
+        {% elif message.level_tag == 'warning' %}
+          <span class="toast-icon bg-warning-soft text-warning">{% include "panel/icons/alert.svg" %}</span>
+        {% elif message.level_tag == 'success' %}
+          <span class="toast-icon bg-success-soft text-success">{% include "panel/icons/check.svg" %}</span>
+        {% else %}
+          <span class="toast-icon bg-accent-soft text-accent-soft-fg">{% include "panel/icons/info.svg" %}</span>
+        {% endif %}
+        <p class="flex-1 pt-px leading-snug">{{ message }}</p>
+        <button class="btn btn-ghost btn-sm btn-icon -my-1 size-7" type="button" data-dismiss aria-label="{% translate 'Close' %}">{% include "panel/icons/x.svg" %}</button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

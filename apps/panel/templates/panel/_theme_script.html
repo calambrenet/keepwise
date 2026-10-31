@@ -1,0 +1,24 @@
+{# Applies the saved theme before the first paint; keep it small and static (CSP hash later). #}
+<script>
+  (() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const read = () => {
+      try { return localStorage.getItem("kw-theme") || "system"; } catch { return "system"; }
+    };
+    const apply = (choice) => {
+      const root = document.documentElement;
+      root.dataset.theme = choice === "dark" || (choice === "system" && media.matches) ? "dark" : "light";
+      root.dataset.themeChoice = choice;
+      document.querySelectorAll("[data-theme-option]").forEach((option) => {
+        option.setAttribute("aria-checked", String(option.dataset.themeOption === choice));
+      });
+    };
+    window.kwSetTheme = (choice) => {
+      try { localStorage.setItem("kw-theme", choice); } catch {}
+      apply(choice);
+    };
+    media.addEventListener("change", () => { if (read() === "system") apply("system"); });
+    document.addEventListener("DOMContentLoaded", () => apply(read()));
+    apply(read());
+  })();
+</script>

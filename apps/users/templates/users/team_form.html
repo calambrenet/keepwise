@@ -1,16 +1,15 @@
 {% extends "panel/base.html" %}
 {% load i18n %}
 {% block title %}{% if object %}{% translate "Edit team" %}{% else %}{% translate "Create team" %}{% endif %} · {% translate "KeepWise" %}{% endblock %}
+{% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}"><a href="{% url 'team_list' %}">{% translate "Teams" %}</a>{% include "panel/icons/chevron-right.svg" %}<span>{% if object %}{{ object.name }}{% else %}{% translate "New" %}{% endif %}</span></nav>{% endblock %}
+{% block page_title %}{% if object %}{% translate "Edit team" %}{% else %}{% translate "Create team" %}{% endif %}{% endblock %}
 {% block content %}
-  <div class="w-full rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
-    <h1 class="mb-6 text-2xl font-semibold">{% if object %}{% translate "Edit team" %}{% else %}{% translate "Create team" %}{% endif %}</h1>
-    <form method="post">
-      {% csrf_token %}
-      {% include "panel/_form_fields.html" %}
-      <div class="flex items-center gap-4">
-        <button class="rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" type="submit">{% if object %}{% translate "Save changes" %}{% else %}{% translate "Create team" %}{% endif %}</button>
-        <a class="text-slate-700 underline" href="{% url 'team_list' %}">{% translate "Cancel" %}</a>
-      </div>
-    </form>
-  </div>
+  <form class="card max-w-2xl" method="post" novalidate>
+    {% csrf_token %}
+    <div class="card-body">{% include "panel/_form_fields.html" %}</div>
+    <div class="card-footer">
+      <a class="btn btn-ghost" href="{% url 'team_list' %}">{% translate "Cancel" %}</a>
+      <button class="btn btn-primary" type="submit">{% if object %}{% translate "Save changes" %}{% else %}{% translate "Create team" %}{% endif %}</button>
+    </div>
+  </form>
 {% endblock %}

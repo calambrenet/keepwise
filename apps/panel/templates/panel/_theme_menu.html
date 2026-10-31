@@ -1,0 +1,12 @@
+{% load i18n %}
+<details class="menu">
+  <summary class="btn btn-ghost btn-icon" aria-label="{% translate 'Theme' %}" title="{% translate 'Theme' %}">
+    <span class="dark:hidden">{% include "panel/icons/sun.svg" %}</span>
+    <span class="hidden dark:inline">{% include "panel/icons/moon.svg" %}</span>
+  </summary>
+  <div class="menu-panel min-w-44" role="menu" aria-label="{% translate 'Theme' %}">
+    <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-theme-option="system">{% include "panel/icons/monitor.svg" %}{% translate "System" %}</button>
+    <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-theme-option="light">{% include "panel/icons/sun.svg" %}{% translate "Light" %}</button>
+    <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-theme-option="dark">{% include "panel/icons/moon.svg" %}{% translate "Dark" %}</button>
+  </div>
+</details>

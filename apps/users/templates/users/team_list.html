@@ -1,25 +1,47 @@
 {% extends "panel/base.html" %}
 {% load i18n %}
 {% block title %}{% translate "Teams" %} · {% translate "KeepWise" %}{% endblock %}
+{% block page_title %}{% translate "Teams" %}{% endblock %}
+{% block page_description %}<p class="page-description">{% translate "Groups of people that work together." %}</p>{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'team_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create team" %}</a>{% endblock %}
 {% block content %}
-  <div class="mb-6 flex items-center justify-between gap-4">
-    <h1 class="text-2xl font-semibold">{% translate "Teams" %}</h1>
-    <a class="rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" href="{% url 'team_create' %}">{% translate "Create team" %}</a>
-  </div>
-  <div class="overflow-hidden rounded-lg border border-slate-200 bg-white">
-    <table class="w-full text-left text-sm">
-      <thead class="border-b border-slate-200 bg-slate-50">
-        <tr><th class="px-4 py-3 font-medium">{% translate "Name" %}</th><th class="px-4 py-3 font-medium">{% translate "Members" %}</th><th class="px-4 py-3 font-medium">{% translate "Actions" %}</th></tr>
-      </thead>
-      <tbody class="divide-y divide-slate-200">
-        {% for team in teams %}
+  <div class="card overflow-x-auto">
+    {% if teams %}
+      <table class="table">
+        <thead>
           <tr>
-            <td class="px-4 py-3">{{ team.name }}</td>
-            <td class="px-4 py-3">{{ team.member_count }}</td>
-            <td class="px-4 py-3"><a class="text-slate-700 underline" href="{% url 'team_edit' team.pk %}">{% translate "Edit" %}</a> <a class="text-slate-700 underline" href="{% url 'team_delete' team.pk %}">{% translate "Delete" %}</a></td>
+            <th scope="col">{% translate "Name" %}</th>
+            <th scope="col">{% translate "Members" %}</th>
+            <th scope="col" class="cell-actions"><span class="sr-only">{% translate "Actions" %}</span></th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for team in teams %}
+            <tr>
+              <td>
+                <div class="flex items-center gap-3">
+                  <span class="stat-icon size-8">{% include "panel/icons/users.svg" %}</span>
+                  <a class="font-medium text-fg hover:text-accent-text" href="{% url 'team_edit' team.pk %}">{{ team.name }}</a>
+                </div>
+              </td>
+              <td><span class="badge badge-neutral tabular-nums">{% blocktranslate count counter=team.member_count %}{{ counter }} member{% plural %}{{ counter }} members{% endblocktranslate %}</span></td>
+              <td class="cell-actions">
+                <div class="flex items-center justify-end gap-1">
+                  <a class="btn btn-ghost btn-sm btn-icon" href="{% url 'team_edit' team.pk %}" title="{% translate 'Edit' %}">{% include "panel/icons/pencil.svg" %}<span class="sr-only">{% translate "Edit" %} {{ team.name }}</span></a>
+                  <a class="btn btn-ghost btn-sm btn-icon hover:bg-danger-soft hover:text-danger" href="{% url 'team_delete' team.pk %}" title="{% translate 'Delete' %}">{% include "panel/icons/trash.svg" %}<span class="sr-only">{% translate "Delete" %} {{ team.name }}</span></a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-state-icon">{% include "panel/icons/users.svg" %}</span>
+        <p class="font-medium">{% translate "No teams yet." %}</p>
+        <p class="max-w-sm text-fg-muted">{% translate "Create a team to group the people who work together." %}</p>
+        <a class="btn btn-primary mt-2" href="{% url 'team_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create team" %}</a>
+      </div>
+    {% endif %}
   </div>
 {% endblock %}

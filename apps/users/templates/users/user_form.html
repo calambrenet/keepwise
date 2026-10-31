@@ -1,16 +1,80 @@
 {% extends "panel/base.html" %}
 {% load i18n %}
 {% block title %}{% if object %}{% translate "Edit user" %}{% else %}{% translate "Create user" %}{% endif %} · {% translate "KeepWise" %}{% endblock %}
+{% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}"><a href="{% url 'user_list' %}">{% translate "Users" %}</a>{% include "panel/icons/chevron-right.svg" %}<span>{% if object %}{{ object.email }}{% else %}{% translate "New" %}{% endif %}</span></nav>{% endblock %}
+{% block page_title %}{% if object %}{% translate "Edit user" %}{% else %}{% translate "Create user" %}{% endif %}{% endblock %}
 {% block content %}
-  <div class="w-full rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
-    <h1 class="mb-6 text-2xl font-semibold">{% if object %}{% translate "Edit user" %}{% else %}{% translate "Create user" %}{% endif %}</h1>
-    <form method="post">
+  <div class="grid items-start gap-6 lg:grid-cols-3">
+    <form class="card lg:col-span-2" method="post" novalidate>
       {% csrf_token %}
-      {% include "panel/_form_fields.html" %}
-      <div class="flex items-center gap-4">
-        <button class="rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" type="submit">{% if object %}{% translate "Save changes" %}{% else %}{% translate "Create user" %}{% endif %}</button>
-        <a class="text-slate-700 underline" href="{% url 'user_list' %}">{% translate "Cancel" %}</a>
+      <div class="card-body">{% include "panel/_form_fields.html" %}</div>
+      <div class="card-footer">
+        <a class="btn btn-ghost" href="{% url 'user_list' %}">{% translate "Cancel" %}</a>
+        <button class="btn btn-primary" type="submit">{% if object %}{% translate "Save changes" %}{% else %}{% include "panel/icons/mail.svg" %}{% translate "Create and invite" %}{% endif %}</button>
       </div>
     </form>
+    <aside class="space-y-4 lg:sticky lg:top-20">
+      {% if object %}
+        <section class="card">
+          <div class="card-body space-y-4">
+            <div class="flex items-center gap-3">
+              <span class="avatar size-10 text-sm">{% if object.first_name %}{{ object.first_name|first }}{{ object.last_name|first }}{% else %}{{ object.email|first }}{% endif %}</span>
+              <div class="min-w-0">
+                <p class="truncate font-medium">{{ object.get_full_name|default:object.email }}</p>
+                {% if object.get_full_name %}<p class="truncate text-[0.8125rem] text-fg-muted">{{ object.email }}</p>{% endif %}
+              </div>
+            </div>
+            <dl class="grid grid-cols-2 gap-3 text-[0.8125rem]">
+              <div><dt class="text-fg-muted">{% translate "Status" %}</dt><dd class="mt-1">{% if object.is_active %}<span class="badge badge-success badge-dot">{% translate "Active" %}</span>{% else %}<span class="badge badge-neutral badge-dot">{% translate "Inactive" %}</span>{% endif %}</dd></div>
+              <div><dt class="text-fg-muted">{% translate "Last login" %}</dt><dd class="mt-1 tabular-nums">{{ object.last_login|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</dd></div>
+            </dl>
+            {% if not object.has_usable_password %}
+              <div class="alert bg-warning-soft text-warning">{% include "panel/icons/mail.svg" %}<p>{% translate "This user has not set a password yet. You can resend the invitation from the user list." %}</p></div>
+            {% endif %}
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-header"><h2 class="card-title">{% translate "Projects" %}</h2><span class="badge badge-neutral tabular-nums">{{ memberships|length }}</span></div>
+                      {% if memberships %}
+              <ul class="divide-y divide-border">
+                {% for membership in memberships %}
+                  <li><a class="flex items-center justify-between gap-3 px-5 py-2.5 transition-colors hover:bg-surface-muted/60" href="{% url 'project_detail' membership.project.client.slug membership.project.slug %}"><span class="truncate">{{ membership.project.name }} <span class="text-fg-muted">· {{ membership.project.client.name }}</span></span><span class="badge {% if membership.role == 'lead' %}badge-accent{% else %}badge-neutral{% endif %}">{{ membership.get_role_display }}</span></a></li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="px-5 py-4 text-[0.8125rem] text-fg-muted">{% translate "Not a member of any project." %}</p>
+            {% endif %}
+        </section>
+        <section class="card">
+          <div class="card-header"><h2 class="card-title">{% translate "Teams" %}</h2></div>
+          <div class="card-body">
+            {% with teams=object.teams.all %}
+              {% if teams %}<div class="flex flex-wrap gap-1.5">{% for team in teams %}<span class="badge badge-neutral">{{ team.name }}</span>{% endfor %}</div>
+              {% else %}<p class="text-[0.8125rem] text-fg-muted">{% translate "Not in any team." %}</p>{% endif %}
+            {% endwith %}
+          </div>
+        </section>
+      {% else %}
+        <section class="card">
+          <div class="card-body space-y-4">
+            <h2 class="card-title">{% translate "What happens next" %}</h2>
+            <ol class="space-y-3 text-[0.8125rem]">
+              <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent-soft-fg">1</span><span class="pt-0.5">{% translate "The user receives an email with a link to set their password." %}</span></li>
+              <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent-soft-fg">2</span><span class="pt-0.5">{% blocktranslate count days=invitation_days %}The link is valid for {{ days }} day.{% plural %}The link is valid for {{ days }} days.{% endblocktranslate %}</span></li>
+              <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent-soft-fg">3</span><span class="pt-0.5">{% translate "If it expires, resend the invitation from the user list." %}</span></li>
+            </ol>
+          </div>
+        </section>
+      {% endif %}
+      <section class="card">
+        <div class="card-body space-y-3">
+          <h2 class="card-title">{% translate "Roles" %}</h2>
+          <dl class="space-y-3 text-[0.8125rem]">
+            <div><dt><span class="badge badge-accent">{% translate "Administrator" %}</span></dt><dd class="mt-1.5 text-fg-muted">{% translate "Manages users, teams, clients and projects, and sees every project." %}</dd></div>
+            <div><dt><span class="badge badge-neutral">{% translate "Member" %}</span></dt><dd class="mt-1.5 text-fg-muted">{% translate "Sees only the projects they are a member of." %}</dd></div>
+          </dl>
+        </div>
+      </section>
+    </aside>
   </div>
 {% endblock %}

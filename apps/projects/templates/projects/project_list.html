@@ -1,34 +1,49 @@
 {% extends "panel/base.html" %}
 {% load i18n %}
 {% block title %}{% translate "Projects" %} · {% translate "KeepWise" %}{% endblock %}
+{% block page_title %}{% translate "Projects" %}{% endblock %}
+{% block page_description %}<p class="page-description">{% if user.is_admin %}{% translate "All projects, grouped by client." %}{% else %}{% translate "Projects you are a member of." %}{% endif %}</p>{% endblock %}
+{% block page_actions %}{% if user.is_admin %}<a class="btn btn-primary" href="{% url 'project_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create project" %}</a>{% endif %}{% endblock %}
 {% block content %}
-  <div class="mb-6 flex items-center justify-between gap-4">
-    <h1 class="text-2xl font-semibold">{% translate "Projects" %}</h1>
-    {% if user.is_admin %}<a class="rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" href="{% url 'project_create' %}">{% translate "Create project" %}</a>{% endif %}
-  </div>
   {% regroup projects by client as client_groups %}
   <div class="space-y-6">
     {% for group in client_groups %}
-      <section class="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <div class="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
-          <h2 class="text-lg font-semibold">{{ group.grouper.name }}</h2>
-          <code class="text-sm text-slate-600">{{ group.grouper.slug }}</code>
-          {% if not group.grouper.is_active %}<span class="text-sm text-red-700">{% translate "Inactive" %}</span>{% endif %}
+      <section class="card overflow-hidden">
+        <div class="card-header bg-surface-muted/50">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="text-fg-muted">{% include "panel/icons/building.svg" %}</span>
+            <h2 class="card-title truncate">{{ group.grouper.name }}</h2>
+            <code class="hidden text-fg-muted sm:inline">{{ group.grouper.slug }}</code>
+          </div>
+          {% if not group.grouper.is_active %}<span class="badge badge-neutral badge-dot">{% translate "Inactive client" %}</span>{% endif %}
         </div>
-        <ul class="divide-y divide-slate-200">
+        <ul class="divide-y divide-border">
           {% for project in group.list %}
-            <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <div>
-                <a class="font-medium text-slate-700 underline" href="{% url 'project_detail' project.client.slug project.slug %}">{{ project.name }}</a>
-                <code class="ml-2 text-sm text-slate-600">{{ project.full_slug }}</code>
-              </div>
-              {% if not project.is_active %}<span class="text-sm text-red-700">{% translate "Inactive" %}</span>{% endif %}
+            <li>
+              <a class="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-surface-muted/60" href="{% url 'project_detail' project.client.slug project.slug %}">
+                <span class="stat-icon size-8">{% include "panel/icons/folder.svg" %}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate font-medium text-fg">{{ project.name }}</span>
+                  <code class="block truncate text-fg-muted">{{ project.full_slug }}</code>
+                </span>
+                {% if not project.is_active %}<span class="badge badge-neutral badge-dot">{% translate "Inactive" %}</span>{% endif %}
+                <span class="text-fg-subtle transition-transform group-hover:translate-x-0.5">{% include "panel/icons/chevron-right.svg" %}</span>
+              </a>
             </li>
           {% endfor %}
         </ul>
       </section>
     {% empty %}
-      <p class="rounded-lg border border-slate-200 bg-white p-6">{% translate "No projects to show." %}</p>
+      <div class="card empty-state">
+        <span class="empty-state-icon">{% include "panel/icons/folder.svg" %}</span>
+        <p class="font-medium">{% translate "No projects to show." %}</p>
+        {% if user.is_admin %}
+          <p class="max-w-sm text-fg-muted">{% translate "Create a project and add the people who work on it." %}</p>
+          <a class="btn btn-primary mt-2" href="{% url 'project_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create project" %}</a>
+        {% else %}
+          <p class="max-w-sm text-fg-muted">{% translate "An administrator can add you to the projects you work on." %}</p>
+        {% endif %}
+      </div>
     {% endfor %}
   </div>
 {% endblock %}

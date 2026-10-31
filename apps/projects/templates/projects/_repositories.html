@@ -1,27 +1,38 @@
 {% load i18n %}
-<section id="project-repositories" class="overflow-hidden rounded-lg border border-slate-200 bg-white">
-  <div class="border-b border-slate-200 px-4 py-3"><h2 class="text-lg font-semibold">{% translate "Repositories" %}</h2></div>
-  <ul class="divide-y divide-slate-200">
-    {% for repository in repositories %}
-      <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div><code class="text-sm">{{ repository.url }}</code><div class="text-sm text-slate-600">{% translate "Default branch" %}: {{ repository.default_branch }}</div></div>
-        {% if user.is_admin %}
-          <form method="post" hx-post="{% url 'project_repository_remove' project.client.slug project.slug repository.pk %}" hx-target="#project-repositories" hx-swap="outerHTML">
-            {% csrf_token %}<button class="text-slate-700 underline" type="submit">{% translate "Remove" %}</button>
-          </form>
-        {% endif %}
-      </li>
-    {% empty %}
-      <li class="px-4 py-3 text-sm">{% translate "No repositories yet." %}</li>
-    {% endfor %}
-  </ul>
+<section id="project-repositories" class="card">
+  <div class="card-header">
+    <h2 class="card-title flex items-center gap-2"><span class="text-fg-muted">{% include "panel/icons/git-branch.svg" %}</span>{% translate "Repositories" %}</h2>
+    <span class="badge badge-neutral tabular-nums">{{ repositories|length }}</span>
+  </div>
+  {% if repositories %}
+    <ul class="divide-y divide-border">
+      {% for repository in repositories %}
+        <li class="flex items-center gap-3 px-5 py-3">
+          <div class="min-w-0 flex-1">
+            <code class="block truncate text-fg" title="{{ repository.url }}">{{ repository.url }}</code>
+            <div class="mt-1 flex items-center gap-1.5 text-[0.8125rem] text-fg-muted">{% include "panel/icons/git-branch.svg" %}<span class="sr-only">{% translate "Default branch" %}:</span><code>{{ repository.default_branch }}</code></div>
+          </div>
+          {% if user.is_admin %}
+            <form method="post" hx-post="{% url 'project_repository_remove' project.client.slug project.slug repository.pk %}" hx-target="#project-repositories" hx-swap="outerHTML">
+              {% csrf_token %}
+              <button class="btn btn-ghost btn-sm btn-icon hover:bg-danger-soft hover:text-danger" type="submit" title="{% translate 'Remove' %}">{% include "panel/icons/x.svg" %}<span class="sr-only">{% translate "Remove" %} {{ repository.url }}</span></button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="px-5 py-8 text-center text-fg-muted">{% translate "No repositories yet." %}</p>
+  {% endif %}
   {% if user.is_admin %}
-    <form class="border-t border-slate-200 p-4" method="post" hx-post="{% url 'project_repository_add' project.client.slug project.slug %}" hx-target="#project-repositories" hx-swap="outerHTML">
+    <form class="rounded-b-xl border-t border-border bg-surface-muted/40 p-5" method="post" hx-post="{% url 'project_repository_add' project.client.slug project.slug %}" hx-target="#project-repositories" hx-swap="outerHTML" novalidate>
       {% csrf_token %}
-      {{ repository_form.non_field_errors }}
-      <div class="form-field mb-4">{{ repository_form.url.label_tag }}{{ repository_form.url }}{{ repository_form.url.errors }}</div>
-      <div class="form-field mb-4">{{ repository_form.default_branch.label_tag }}{{ repository_form.default_branch }}{{ repository_form.default_branch.errors }}</div>
-      <button class="rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" type="submit">{% translate "Add repository" %}</button>
+      {% if repository_form.non_field_errors %}<div class="alert alert-danger mb-4" role="alert">{% include "panel/icons/alert.svg" %}<div>{% for error in repository_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div></div>{% endif %}
+      <div class="grid items-end gap-3 sm:grid-cols-[1fr_8rem_auto]">
+        {{ repository_form.url.as_field_group }}
+        {{ repository_form.default_branch.as_field_group }}
+        <button class="btn btn-primary" type="submit">{% include "panel/icons/plus.svg" %}{% translate "Add" %}</button>
+      </div>
     </form>
   {% endif %}
 </section>

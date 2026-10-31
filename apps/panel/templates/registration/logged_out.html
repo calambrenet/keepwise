@@ -1,7 +1,6 @@
-{% extends "panel/base.html" %}
+{% extends "panel/auth_base.html" %}
 {% load i18n %}
 {% block title %}{% translate "Signed out" %} · {% translate "KeepWise" %}{% endblock %}
-{% block content %}
-  <h1 class="text-2xl font-semibold">{% translate "Signed out" %}</h1>
-  <a class="mt-4 inline-block text-slate-700 underline" href="{% url 'login' %}">{% translate "Sign in" %}</a>
-{% endblock %}
+{% block auth_title %}{% translate "Signed out" %}{% endblock %}
+{% block auth_description %}<p class="mt-1 text-fg-muted">{% translate "You have signed out of KeepWise." %}</p>{% endblock %}
+{% block auth_content %}<a class="btn btn-primary w-full" href="{% url 'login' %}">{% translate "Sign in" %}</a>{% endblock %}

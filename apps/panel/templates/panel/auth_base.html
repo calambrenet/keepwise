@@ -1,0 +1,30 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block body %}
+  {% get_current_language as LANGUAGE_CODE %}
+  <div class="relative isolate flex min-h-screen flex-col px-4 py-6">
+    <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+      <div class="absolute inset-0 bg-[radial-gradient(60rem_30rem_at_50%_-10%,var(--kw-accent-soft),transparent_70%)]"></div>
+      <div class="absolute inset-0 bg-[linear-gradient(to_right,var(--kw-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--kw-border)_1px,transparent_1px)] bg-[size:2.5rem_2.5rem] opacity-50 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]"></div>
+    </div>
+    <div class="flex items-center justify-end gap-1">
+      {% include "panel/_theme_menu.html" %}
+      <details class="menu">
+        <summary class="btn btn-ghost" aria-label="{% translate 'Language' %}">{% include "panel/icons/globe.svg" %}<span class="font-mono text-xs uppercase">{{ LANGUAGE_CODE }}</span></summary>
+        <div class="menu-panel min-w-44" role="menu">{% include "panel/_language_options.html" %}</div>
+      </details>
+    </div>
+    <div class="flex flex-1 flex-col items-center justify-center py-10">
+      <a class="mb-8 flex items-center gap-2.5 text-lg font-semibold tracking-tight text-fg" href="{% url 'login' %}">
+        {% include "panel/_logo.html" %}{% translate "KeepWise" %}
+      </a>
+      <div class="card w-full max-w-sm p-6 shadow-pop sm:p-8">
+        <h1 class="text-xl font-semibold tracking-tight">{% block auth_title %}{% endblock %}</h1>
+        {% block auth_description %}{% endblock %}
+        <div class="mt-6">{% block auth_content %}{% endblock %}</div>
+      </div>
+      {% block auth_footer %}{% endblock %}
+    </div>
+    <p class="text-center text-xs text-fg-muted">{% translate "Your company's memory, available to any AI." %}</p>
+  </div>
+{% endblock %}

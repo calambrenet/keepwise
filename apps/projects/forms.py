@@ -9,6 +9,7 @@ from apps.projects.models import (
     Repository,
     normalize_remote,
 )
+from apps.users.team_forms import user_choice_label
 
 User = get_user_model()
 
@@ -17,6 +18,7 @@ class ClientForm(forms.ModelForm):
     class Meta:
         model = Client
         fields = ["name", "slug", "description", "is_active"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -28,9 +30,14 @@ class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
         fields = ["client", "name", "slug", "description", "stack", "is_active"]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 4}),
+            "stack": forms.Textarea(attrs={"rows": 3}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["client"].empty_label = _("Select a client")
         if self.instance.pk:
             self.fields["slug"].disabled = True
 
@@ -47,6 +54,8 @@ class MembershipForm(forms.ModelForm):
             .exclude(project_memberships__project=project)
             .order_by("email")
         )
+        self.fields["user"].empty_label = _("Select a user")
+        self.fields["user"].label_from_instance = user_choice_label
 
 
 class MembershipRoleForm(forms.ModelForm):

@@ -206,3 +206,103 @@ def test_password_reset_link_sets_new_password(client, user):
         {"username": user.email, "password": NEW_PASSWORD},
     )
     assert response.url == "/"
+
+
+@pytest.mark.parametrize("url_name", ["login", "password_reset"])
+def test_auth_pages_include_theme_script_and_selector(client, url_name):
+    content = client.get(reverse(url_name)).content.decode()
+
+    assert 'localStorage.getItem("kw-theme")' in content
+    for option in ["system", "light", "dark"]:
+        assert f'data-theme-option="{option}"' in content
+
+
+def test_panel_pages_include_theme_selector(client, user):
+    client.force_login(user)
+
+    content = client.get("/").content.decode()
+
+    assert 'localStorage.getItem("kw-theme")' in content
+    assert 'data-theme-option="dark"' in content
+
+
+def test_fonts_are_served_locally(client, user):
+    client.force_login(user)
+
+    content = client.get("/").content.decode()
+
+    assert "/static/panel/fonts/" in content
+    assert "fonts.googleapis" not in content
+
+
+@pytest.mark.parametrize(
+    ("url_name", "label"),
+    [("user_list", "Users"), ("user_create", "Users"), ("team_list", "Teams")],
+)
+def test_active_navigation_item(client, user, url_name, label):
+    user.role = "admin"
+    user.save()
+    client.force_login(user)
+
+    content = client.get(reverse(url_name), HTTP_ACCEPT_LANGUAGE="en").content.decode()
+
+    current = re.findall(
+        r'<a class="nav-link"[^>]*aria-current="page"[^>]*>.*?</a>', content, re.S
+    )
+    assert current
+    assert all(label in link for link in current)
+
+
+def test_required_field_error_is_translated_and_invalid(client, user):
+    user.role = "admin"
+    user.save()
+    client.force_login(user)
+
+    response = client.post(
+        reverse("team_create"), {"name": ""}, HTTP_ACCEPT_LANGUAGE="es"
+    )
+    content = response.content.decode()
+
+    assert "Este campo es obligatorio." in content
+    assert 'aria-invalid="true"' in content
+
+
+def test_admin_dashboard_shows_counts(client, user):
+    from apps.projects.models import Client as ClientRecord
+    from apps.projects.models import Project
+    from apps.users.models import Team
+
+    user.role = "admin"
+    user.save()
+    active = ClientRecord.objects.create(name="Active", slug="active")
+    inactive = ClientRecord.objects.create(name="Old", slug="old", is_active=False)
+    Project.objects.create(client=active, name="Web", slug="web")
+    Project.objects.create(client=inactive, name="Legacy", slug="legacy")
+    Team.objects.create(name="Backend")
+    client.force_login(user)
+
+    response = client.get("/")
+
+    values = {stat["url"]: stat["value"] for stat in response.context["stats"]}
+    assert values[reverse("project_list")] == 1
+    assert values[reverse("client_list")] == 1
+    assert values[reverse("user_list")] == 1
+    assert values[reverse("team_list")] == 1
+
+
+def test_member_dashboard_lists_only_own_projects(client, user):
+    from apps.projects.models import Client as ClientRecord
+    from apps.projects.models import Membership, Project
+
+    record = ClientRecord.objects.create(name="Cliente X", slug="cliente-x")
+    mine = Project.objects.create(client=record, name="Mine", slug="mine")
+    Project.objects.create(client=record, name="Other", slug="other")
+    Membership.objects.create(user=user, project=mine)
+    client.force_login(user)
+
+    response = client.get("/")
+    content = response.content.decode()
+
+    assert "stats" not in response.context
+    assert list(response.context["projects"]) == [mine]
+    assert "Other" not in content

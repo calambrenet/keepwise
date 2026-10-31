@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.forms",
     "apps.panel",
     "apps.users",
     "apps.organization",
@@ -52,10 +53,13 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.panel.context_processors.navigation",
             ],
         },
     },
 ]
+
+FORM_RENDERER = "apps.panel.forms.PanelFormRenderer"
 
 WSGI_APPLICATION = "keepwise.wsgi.application"
 

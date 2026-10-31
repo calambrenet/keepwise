@@ -1,49 +1,77 @@
 {% load i18n static %}
 {% get_current_language as LANGUAGE_CODE %}
 <!doctype html>
-<html lang="{{ LANGUAGE_CODE }}">
+<html lang="{{ LANGUAGE_CODE }}" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}{% translate "KeepWise" %}{% endblock %}</title>
+  {% include "panel/_theme_script.html" %}
+  <link rel="preload" href="{% static 'panel/fonts/ibm-plex-sans-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'panel/css/panel.css' %}">
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-900" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-  <header class="border-b border-slate-200 bg-white">
-    <div class="mx-auto flex w-full flex-wrap items-center justify-between gap-4 px-4 py-4">
-      <a class="text-xl font-semibold" href="{% if user.is_authenticated %}/{% else %}{% url 'login' %}{% endif %}">{% translate "KeepWise" %}</a>
-      <div class="flex flex-wrap items-center gap-4">
-        {% if user.is_authenticated %}
-          <nav class="flex items-center gap-4" aria-label="{% translate 'Main navigation' %}">
-            <a class="hover:underline" href="/">{% translate "Home" %}</a>
-            <a class="hover:underline" href="{% url 'project_list' %}">{% translate "Projects" %}</a>
-            {% if user.is_admin %}
-              <a class="hover:underline" href="{% url 'client_list' %}">{% translate "Clients" %}</a>
-              <a class="hover:underline" href="{% url 'user_list' %}">{% translate "Users" %}</a>
-              <a class="hover:underline" href="{% url 'team_list' %}">{% translate "Teams" %}</a>
-            {% endif %}
-            <a class="hover:underline" href="{% url 'password_change' %}">{% translate "Password" %}</a>
-          </nav>
-          <span class="text-sm text-slate-600">{{ user.email }}</span>
-          <form method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button class="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50" type="submit">{% translate "Sign out" %}</button>
-          </form>
-        {% endif %}
-        {% include "panel/_language_selector.html" %}
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% block body %}
+    <header class="sticky top-0 z-30 border-b border-border bg-surface/85 backdrop-blur-md">
+      <div class="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+        <a class="flex items-center gap-2.5 rounded-lg font-semibold tracking-tight text-fg" href="{% url 'home' %}">
+          {% include "panel/_logo.html" %}
+          <span class="text-[0.9375rem]">{% translate "KeepWise" %}</span>
+        </a>
+        <nav class="ml-4 hidden items-center gap-1 md:flex" aria-label="{% translate 'Main navigation' %}">
+          {% include "panel/_nav_links.html" %}
+        </nav>
+        <div class="ml-auto flex items-center gap-1">
+          {% include "panel/_theme_menu.html" %}
+          <details class="menu">
+            <summary class="flex items-center gap-2 rounded-full p-0.5 pr-1.5 transition-colors hover:bg-surface-muted" aria-label="{% translate 'Account menu' %}">
+              <span class="avatar">{% if user.first_name %}{{ user.first_name|first }}{{ user.last_name|first }}{% else %}{{ user.email|first }}{% endif %}</span>
+              <span class="shrink-0 text-fg-muted">{% include "panel/icons/chevron-down.svg" %}</span>
+            </summary>
+            <div class="menu-panel w-64" role="menu">
+              <div class="px-2.5 pt-1.5 pb-2.5">
+                <p class="truncate font-medium text-fg">{{ user.get_full_name|default:user.email }}</p>
+                {% if user.get_full_name %}<p class="truncate text-[0.8125rem] text-fg-muted">{{ user.email }}</p>{% endif %}
+                <span class="badge {% if user.is_admin %}badge-accent{% else %}badge-neutral{% endif %} mt-2">{{ user.get_role_display }}</span>
+              </div>
+              <div class="menu-separator"></div>
+              <a class="menu-item" href="{% url 'password_change' %}" role="menuitem">{% include "panel/icons/key.svg" %}{% translate "Change password" %}</a>
+              <div class="menu-separator"></div>
+              <p class="menu-label">{% translate "Language" %}</p>
+              {% include "panel/_language_options.html" %}
+              <div class="menu-separator"></div>
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="menu-item menu-item-danger" type="submit" role="menuitem">{% include "panel/icons/log-out.svg" %}{% translate "Sign out" %}</button>
+              </form>
+            </div>
+          </details>
+          <details class="menu md:hidden">
+            <summary class="btn btn-ghost btn-icon" aria-label="{% translate 'Open navigation' %}">{% include "panel/icons/menu.svg" %}</summary>
+            <nav class="menu-panel flex w-56 flex-col [&_.nav-link]:h-9 [&_.nav-link]:w-full" aria-label="{% translate 'Main navigation' %}">
+              {% include "panel/_nav_links.html" %}
+            </nav>
+          </details>
+        </div>
       </div>
-    </div>
-  </header>
-  <main class="mx-auto w-full px-4 py-8">
-    {% if messages %}
-      <ul class="mb-6 space-y-2" aria-live="polite">
-        {% for message in messages %}
-          <li class="rounded-md px-4 py-3 {% if message.tags == 'error' %}bg-red-50 text-red-800{% else %}bg-green-50 text-green-800{% endif %}">{{ message }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-    {% block content %}{% endblock %}
-  </main>
+    </header>
+    <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      {% block page_header %}
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div class="min-w-0">
+            {% block breadcrumbs %}{% endblock %}
+            <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+            {% block page_description %}{% endblock %}
+          </div>
+          <div class="flex flex-wrap items-center gap-2">{% block page_actions %}{% endblock %}</div>
+        </div>
+      {% endblock %}
+      {% block content %}{% endblock %}
+    </main>
+  {% endblock %}
+  {% include "panel/_toasts.html" %}
+  {% include "panel/_ui_script.html" %}
   <script src="{% static 'panel/js/htmx-2.0.10.min.js' %}" defer></script>
 </body>
 </html>

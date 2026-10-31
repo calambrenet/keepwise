@@ -1,18 +1,25 @@
 {% load i18n %}
 <tr id="user-{{ user.pk }}">
-  <td class="px-4 py-3">{{ user.email }}</td>
-  <td class="px-4 py-3">{{ user.get_full_name }}</td>
-  <td class="px-4 py-3">{{ user.get_role_display }}</td>
-  <td class="px-4 py-3">{% if user.is_active %}{% translate "Active" %}{% else %}{% translate "Inactive" %}{% endif %}</td>
-  <td class="px-4 py-3">{{ user.last_login|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</td>
-  <td class="px-4 py-3">
-    <div class="flex flex-wrap gap-2">
-      <a class="text-slate-700 underline" href="{% url 'user_edit' user.pk %}">{% translate "Edit" %}</a>
-      <button class="text-slate-700 underline" type="button" hx-post="{% url 'user_toggle_active' user.pk %}" hx-target="#user-{{ user.pk }}" hx-swap="outerHTML">
-        {% if user.is_active %}{% translate "Deactivate" %}{% else %}{% translate "Activate" %}{% endif %}
-      </button>
-      <button class="text-slate-700 underline" type="button" hx-post="{% url 'user_resend_invitation' user.pk %}" hx-target="#user-{{ user.pk }}" hx-swap="outerHTML">{% translate "Resend invitation" %}</button>
+  <td>
+    <div class="flex items-center gap-3">
+      <span class="avatar {% if not user.is_active %}bg-surface-muted text-fg-muted{% endif %}">{% if user.first_name %}{{ user.first_name|first }}{{ user.last_name|first }}{% else %}{{ user.email|first }}{% endif %}</span>
+      <div class="min-w-0">
+        <div class="truncate font-medium text-fg">{{ user.get_full_name|default:user.email }}</div>
+        {% if user.get_full_name %}<div class="truncate text-[0.8125rem] text-fg-muted">{{ user.email }}</div>{% endif %}
+        {% if action_message %}<div class="mt-0.5 text-[0.8125rem] font-medium {% if action_error %}text-danger{% else %}text-success{% endif %}" role="status">{{ action_message }}</div>{% endif %}
+      </div>
     </div>
-    {% if action_message %}<div class="mt-1 text-sm {% if action_error %}text-red-700{% else %}text-green-700{% endif %}">{{ action_message }}</div>{% endif %}
+  </td>
+  <td><span class="badge {% if user.is_admin %}badge-accent{% else %}badge-neutral{% endif %}">{{ user.get_role_display }}</span></td>
+  <td>{% if user.is_active %}<span class="badge badge-success badge-dot">{% translate "Active" %}</span>{% else %}<span class="badge badge-neutral badge-dot">{% translate "Inactive" %}</span>{% endif %}</td>
+  <td class="whitespace-nowrap text-fg-muted tabular-nums">{{ user.last_login|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</td>
+  <td class="cell-actions">
+    <div class="flex items-center justify-end gap-1">
+      <a class="btn btn-ghost btn-sm btn-icon" href="{% url 'user_edit' user.pk %}" title="{% translate 'Edit' %}">{% include "panel/icons/pencil.svg" %}<span class="sr-only">{% translate "Edit" %} {{ user.email }}</span></a>
+      <button class="btn btn-ghost btn-sm btn-icon" type="button" hx-post="{% url 'user_resend_invitation' user.pk %}" hx-target="#user-{{ user.pk }}" hx-swap="outerHTML" title="{% translate 'Resend invitation' %}">{% include "panel/icons/mail.svg" %}<span class="sr-only">{% translate "Resend invitation" %} {{ user.email }}</span></button>
+      <button class="btn btn-ghost btn-sm btn-icon {% if user.is_active %}hover:bg-danger-soft hover:text-danger{% else %}hover:bg-success-soft hover:text-success{% endif %}" type="button" hx-post="{% url 'user_toggle_active' user.pk %}" hx-target="#user-{{ user.pk }}" hx-swap="outerHTML" title="{% if user.is_active %}{% translate 'Deactivate' %}{% else %}{% translate 'Activate' %}{% endif %}">
+        {% include "panel/icons/power.svg" %}<span class="sr-only">{% if user.is_active %}{% translate "Deactivate" %}{% else %}{% translate "Activate" %}{% endif %} {{ user.email }}</span>
+      </button>
+    </div>
   </td>
 </tr>

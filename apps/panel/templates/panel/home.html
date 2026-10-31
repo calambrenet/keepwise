@@ -1,7 +1,56 @@
 {% extends "panel/base.html" %}
 {% load i18n %}
 {% block title %}{% translate "Home" %} · {% translate "KeepWise" %}{% endblock %}
+{% block page_title %}{% if user.first_name %}{% blocktranslate with name=user.first_name %}Hello, {{ name }}{% endblocktranslate %}{% else %}{% translate "Welcome" %}{% endif %}{% endblock %}
+{% block page_description %}<p class="page-description">{% translate "Your company's memory, available to any AI." %}</p>{% endblock %}
+{% block page_actions %}
+  {% if user.is_admin %}
+    <a class="btn btn-secondary" href="{% url 'user_create' %}">{% include "panel/icons/mail.svg" %}{% translate "Invite user" %}</a>
+    <a class="btn btn-primary" href="{% url 'project_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create project" %}</a>
+  {% endif %}
+{% endblock %}
 {% block content %}
-  <h1 class="text-2xl font-semibold">{% translate "Home" %}</h1>
-  <p class="mt-2 text-slate-600">{% translate "Welcome to KeepWise." %}</p>
+  {% if user.is_admin %}
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {% for stat in stats %}
+        <a class="stat" href="{{ stat.url }}">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-fg-muted">{{ stat.label }}</span>
+            <span class="stat-icon">{% include "panel/icons/"|add:stat.icon|add:".svg" %}</span>
+          </div>
+          <span class="stat-value">{{ stat.value }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">{% translate "Your projects" %}</h2>
+        <span class="badge badge-neutral tabular-nums">{{ projects|length }}</span>
+      </div>
+      {% if projects %}
+        <ul class="divide-y divide-border">
+          {% for project in projects %}
+            <li>
+              <a class="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-surface-muted/60" href="{% url 'project_detail' project.client.slug project.slug %}">
+                <span class="stat-icon size-8">{% include "panel/icons/folder.svg" %}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate font-medium text-fg">{{ project.name }}</span>
+                  <span class="block truncate text-[0.8125rem] text-fg-muted">{{ project.client.name }}</span>
+                </span>
+                <code class="hidden text-fg-muted sm:block">{{ project.full_slug }}</code>
+                <span class="text-fg-subtle transition-transform group-hover:translate-x-0.5">{% include "panel/icons/chevron-right.svg" %}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state">
+          <span class="empty-state-icon">{% include "panel/icons/folder.svg" %}</span>
+          <p class="font-medium">{% translate "You are not a member of any project yet." %}</p>
+          <p class="max-w-sm text-fg-muted">{% translate "An administrator can add you to the projects you work on." %}</p>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
 {% endblock %}

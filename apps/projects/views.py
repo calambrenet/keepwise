@@ -90,7 +90,16 @@ class ProjectDetailView(DetailView):
         return context
 
 
-class ProjectCreateView(AdminRequiredMixin, CreateView):
+class ProjectFormContextMixin:
+    """Client slugs let the form preview the project identifier while typing."""
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["client_slugs"] = dict(Client.objects.values_list("pk", "slug"))
+        return context
+
+
+class ProjectCreateView(AdminRequiredMixin, ProjectFormContextMixin, CreateView):
     model = Project
     form_class = ProjectForm
     template_name = "projects/project_form.html"
@@ -105,7 +114,7 @@ class ProjectCreateView(AdminRequiredMixin, CreateView):
         )
 
 
-class ProjectUpdateView(AdminRequiredMixin, UpdateView):
+class ProjectUpdateView(AdminRequiredMixin, ProjectFormContextMixin, UpdateView):
     model = Project
     form_class = ProjectForm
     template_name = "projects/project_form.html"

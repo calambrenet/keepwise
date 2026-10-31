@@ -1,28 +1,49 @@
 {% extends "panel/base.html" %}
 {% load i18n %}
 {% block title %}{% translate "Clients" %} · {% translate "KeepWise" %}{% endblock %}
+{% block page_title %}{% translate "Clients" %}{% endblock %}
+{% block page_description %}<p class="page-description">{% translate "Companies you work for. Each client groups its projects." %}</p>{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'client_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create client" %}</a>{% endblock %}
 {% block content %}
-  <div class="mb-6 flex items-center justify-between gap-4">
-    <h1 class="text-2xl font-semibold">{% translate "Clients" %}</h1>
-    <a class="rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" href="{% url 'client_create' %}">{% translate "Create client" %}</a>
-  </div>
-  <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-    <table class="w-full text-left text-sm">
-      <thead class="border-b border-slate-200 bg-slate-50">
-        <tr><th class="px-4 py-3 font-medium">{% translate "Name" %}</th><th class="px-4 py-3 font-medium">{% translate "Slug" %}</th><th class="px-4 py-3 font-medium">{% translate "Status" %}</th><th class="px-4 py-3 font-medium">{% translate "Actions" %}</th></tr>
-      </thead>
-      <tbody class="divide-y divide-slate-200">
-        {% for client in clients %}
+  <div class="card overflow-x-auto">
+    {% if clients %}
+      <table class="table">
+        <thead>
           <tr>
-            <td class="px-4 py-3">{{ client.name }}</td>
-            <td class="px-4 py-3"><code>{{ client.slug }}</code></td>
-            <td class="px-4 py-3">{% if client.is_active %}{% translate "Active" %}{% else %}{% translate "Inactive" %}{% endif %}</td>
-            <td class="px-4 py-3"><a class="text-slate-700 underline" href="{% url 'client_edit' client.slug %}">{% translate "Edit" %}</a></td>
+            <th scope="col">{% translate "Name" %}</th>
+            <th scope="col">{% translate "Slug" %}</th>
+            <th scope="col">{% translate "Status" %}</th>
+            <th scope="col" class="cell-actions"><span class="sr-only">{% translate "Actions" %}</span></th>
           </tr>
-        {% empty %}
-          <tr><td class="px-4 py-3" colspan="4">{% translate "No clients yet." %}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for client in clients %}
+            <tr>
+              <td>
+                <div class="flex items-center gap-3">
+                  <span class="stat-icon size-8">{% include "panel/icons/building.svg" %}</span>
+                  <div class="min-w-0">
+                    <a class="font-medium text-fg hover:text-accent-text" href="{% url 'client_edit' client.slug %}">{{ client.name }}</a>
+                    {% if client.description %}<div class="max-w-md truncate text-[0.8125rem] text-fg-muted">{{ client.description }}</div>{% endif %}
+                  </div>
+                </div>
+              </td>
+              <td><code class="text-fg-muted">{{ client.slug }}</code></td>
+              <td>{% if client.is_active %}<span class="badge badge-success badge-dot">{% translate "Active" %}</span>{% else %}<span class="badge badge-neutral badge-dot">{% translate "Inactive" %}</span>{% endif %}</td>
+              <td class="cell-actions">
+                <a class="btn btn-ghost btn-sm btn-icon" href="{% url 'client_edit' client.slug %}" title="{% translate 'Edit' %}">{% include "panel/icons/pencil.svg" %}<span class="sr-only">{% translate "Edit" %} {{ client.name }}</span></a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-state-icon">{% include "panel/icons/building.svg" %}</span>
+        <p class="font-medium">{% translate "No clients yet." %}</p>
+        <p class="max-w-sm text-fg-muted">{% translate "Add your first client to start organizing its projects." %}</p>
+        <a class="btn btn-primary mt-2" href="{% url 'client_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create client" %}</a>
+      </div>
+    {% endif %}
   </div>
 {% endblock %}

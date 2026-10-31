@@ -1,5 +1,6 @@
 from smtplib import SMTPException
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -27,9 +28,15 @@ class UserListView(AdminRequiredMixin, ListView):
 
 class UserCreateView(AdminRequiredMixin, CreateView):
     model = User
+    context_object_name = "edited_user"
     form_class = UserCreateForm
     template_name = "users/user_form.html"
     success_url = reverse_lazy("user_list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["invitation_days"] = settings.PASSWORD_RESET_TIMEOUT // 86400
+        return context
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -51,9 +58,18 @@ class UserCreateView(AdminRequiredMixin, CreateView):
 @method_decorator(transaction.atomic, name="dispatch")
 class UserUpdateView(AdminRequiredMixin, UpdateView):
     model = User
+    # The default name ("user") would hide the signed-in user in the layout.
+    context_object_name = "edited_user"
     form_class = UserEditForm
     template_name = "users/user_form.html"
     success_url = reverse_lazy("user_list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["memberships"] = self.object.project_memberships.select_related(
+            "project__client"
+        ).order_by("project__client__name", "project__name")
+        return context
 
     def form_valid(self, form):
         messages.success(self.request, _("User updated."))
