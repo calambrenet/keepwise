@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n access %}
 <section id="project-members" class="card">
   <div class="card-header">
     <h2 class="card-title flex items-center gap-2"><span class="text-fg-muted">{% include "panel/icons/users.svg" %}</span>{% translate "Members" %}</h2>
@@ -13,7 +13,7 @@
             <div class="truncate font-medium">{{ membership.user.get_full_name|default:membership.user.email }}</div>
             {% if membership.user.get_full_name %}<div class="truncate text-[0.8125rem] text-fg-muted">{{ membership.user.email }}</div>{% endif %}
           </div>
-          {% if user.is_admin %}
+{% can "project.manage_members" project as can_manage_members %}{% if can_manage_members %}
             <form class="flex items-center gap-1" method="post" hx-post="{% url 'project_member_role' project.client.slug project.slug membership.pk %}" hx-target="#project-members" hx-swap="outerHTML" hx-trigger="change">
               {% csrf_token %}
               <select class="input input-select h-8 w-auto py-0 text-[0.8125rem]" name="role" aria-label="{% blocktranslate with email=membership.user.email %}Project role of {{ email }}{% endblocktranslate %}">
@@ -35,7 +35,7 @@
   {% else %}
     <p class="px-5 py-8 text-center text-fg-muted">{% translate "No members yet." %}</p>
   {% endif %}
-  {% if user.is_admin %}
+{% can "project.manage_members" project as can_manage_members %}{% if can_manage_members %}
     <form class="rounded-b-xl border-t border-border bg-surface-muted/40 p-5" method="post" hx-post="{% url 'project_member_add' project.client.slug project.slug %}" hx-target="#project-members" hx-swap="outerHTML" novalidate>
       {% csrf_token %}
       {% if member_form.non_field_errors %}<div class="alert alert-danger mb-4" role="alert">{% include "panel/icons/alert.svg" %}<div>{% for error in member_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div></div>{% endif %}

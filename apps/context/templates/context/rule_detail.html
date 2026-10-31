@@ -1,11 +1,11 @@
 {% extends "panel/base.html" %}
-{% load i18n markdown %}
+{% load i18n markdown access %}
 {% block title %}{{ rule.title }} · {% translate "KeepWise" %}{% endblock %}
-{% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">{% if rule.project %}<a href="{% url 'project_detail' rule.project.client.slug rule.project.slug %}">{{ rule.project.name }}</a>{% elif user.is_admin %}<a href="{% url 'rule_list' %}">{% translate "Rules" %}</a>{% endif %}{% include "panel/icons/chevron-right.svg" %}<span>{{ rule.title }}</span></nav>{% endblock %}
+{% block breadcrumbs %}{% can "rules.manage_shared" as can_manage_shared_rules %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">{% if rule.project %}<a href="{% url 'project_detail' rule.project.client.slug rule.project.slug %}">{{ rule.project.name }}</a>{% elif can_manage_shared_rules %}<a href="{% url 'rule_list' %}">{% translate "Rules" %}</a>{% endif %}{% include "panel/icons/chevron-right.svg" %}<span>{{ rule.title }}</span></nav>{% endblock %}
 {% block page_title %}{{ rule.title }}{% endblock %}
 {% block page_description %}<div class="mt-2 flex flex-wrap items-center gap-2"><span class="badge {% if rule.status == 'active' %}badge-success{% elif rule.status == 'proposed' %}badge-warning{% else %}badge-neutral{% endif %}">{{ rule.get_status_display }}</span><span class="text-sm text-fg-muted">{% if rule.project %}{{ rule.project.full_slug }}{% elif rule.client %}{{ rule.client.name }}{% else %}{% translate "Company-wide" %}{% endif %} · {% blocktranslate with version=rule.version %}Version {{ version }}{% endblocktranslate %}</span></div>{% endblock %}
 {% block page_actions %}{% if can_manage_rule %}<a class="btn btn-secondary" href="{% url 'rule_edit' rule.pk %}">{% include "panel/icons/pencil.svg" %}{% translate "Edit" %}</a>{% endif %}{% endblock %}
-{% block content %}
+{% block content %}{% can "rules.manage_shared" as can_manage_shared_rules %}
   <div class="grid items-start gap-6 lg:grid-cols-3">
     <div class="space-y-6 lg:col-span-2"><section class="card"><div class="card-body"><div class="prose-kw">{{ rule.content|markdown }}</div></div></section>
       {% if rule.revisions.exists %}<section class="card"><div class="card-header"><h2 class="card-title">{% translate "History" %}</h2></div><div class="divide-y divide-border">{% for revision in rule.revisions.all %}<div class="px-5 py-4"><p class="font-medium">{% blocktranslate with version=revision.version %}Version {{ version }}{% endblocktranslate %} · {{ revision.created_at|date:"DATE_FORMAT" }}</p><h3 class="mt-2 text-sm font-semibold">{{ revision.title }}</h3><div class="prose-kw mt-2">{{ revision.content|markdown }}</div></div>{% endfor %}</div></section>{% endif %}
@@ -19,7 +19,7 @@
         {% if rule.status == 'active' and can_approve %}<form method="post" action="{% url 'rule_archive' rule.pk %}">{% csrf_token %}<button class="btn btn-secondary w-full" type="submit">{% translate "Archive" %}</button></form>{% endif %}
         {% if rule.status == 'proposed' and rule.project %}<p class="text-sm text-fg-muted">{% translate "Only a project lead or administrator can approve or reject this proposal." %}</p>{% endif %}
       {% endif %}
-      {% if rule.project %}<a class="btn btn-ghost w-full" href="{% url 'project_detail' rule.project.client.slug rule.project.slug %}">{% translate "Back to project" %}</a>{% elif user.is_admin %}<a class="btn btn-ghost w-full" href="{% url 'rule_list' %}">{% translate "All rules" %}</a>{% endif %}
+      {% if rule.project %}<a class="btn btn-ghost w-full" href="{% url 'project_detail' rule.project.client.slug rule.project.slug %}">{% translate "Back to project" %}</a>{% elif can_manage_shared_rules %}<a class="btn btn-ghost w-full" href="{% url 'rule_list' %}">{% translate "All rules" %}</a>{% endif %}
     </div></aside>
   </div>
 {% endblock %}

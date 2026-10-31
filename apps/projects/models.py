@@ -21,12 +21,6 @@ class ProjectQuerySet(models.QuerySet):
     def active(self):
         return self.filter(is_active=True, client__is_active=True)
 
-    def visible_to(self, user):
-        # shortcut: Membership is the visibility rule until the step 6 service.
-        if user.is_admin:
-            return self
-        return self.filter(memberships__user=user)
-
     def get_by_full_slug(self, full_slug):
         client_slug, project_slug = full_slug.split("/", 1)
         return self.select_related("client").get(

@@ -3,12 +3,6 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 
 from apps.context.models import Decision, Rule, RuleRevision
-from apps.context.permissions import (
-    can_manage,
-    can_manage_rule,
-    can_propose,
-    project_role,
-)
 from apps.context.services import (
     approve_decision,
     create_decision,
@@ -200,22 +194,3 @@ def test_supersession_requires_approved_decision_from_same_project(
     replacement.refresh_from_db()
     assert old.status == Decision.Status.APPROVED
     assert replacement.status == Decision.Status.PROPOSED
-
-
-def test_permission_helpers_for_roles(
-    admin, lead, member, project, lead_membership, member_membership
-):
-    outsider = type(member).objects.create_user(email="outsider@example.com")
-
-    assert project_role(admin, project) == "admin"
-    assert project_role(lead, project) == Membership.Role.LEAD
-    assert project_role(member, project) == Membership.Role.MEMBER
-    assert project_role(outsider, project) is None
-    assert can_propose(member, project) and can_propose(lead, project)
-    assert not can_propose(outsider, project)
-    assert can_manage(admin, project) and can_manage(lead, project)
-    assert not can_manage(member, project)
-    rule = Rule.objects.create(
-        project=project, author=member, title="Draft", content=""
-    )
-    assert can_manage_rule(member, rule)

@@ -12,21 +12,23 @@ from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.generic import CreateView, ListView, UpdateView
 
-from apps.panel.mixins import AdminRequiredMixin
+from apps.access.mixins import PermissionRequiredMixin
 from apps.users.forms import UserCreateForm, UserEditForm
 from apps.users.services import ensure_admin_remains, send_invitation
 
 User = get_user_model()
 
 
-class UserListView(AdminRequiredMixin, ListView):
+class UserListView(PermissionRequiredMixin, ListView):
+    permission_action = "users.manage"
     model = User
     template_name = "users/user_list.html"
     context_object_name = "users"
     queryset = User.objects.order_by("email")
 
 
-class UserCreateView(AdminRequiredMixin, CreateView):
+class UserCreateView(PermissionRequiredMixin, CreateView):
+    permission_action = "users.manage"
     model = User
     context_object_name = "edited_user"
     form_class = UserCreateForm
@@ -56,7 +58,8 @@ class UserCreateView(AdminRequiredMixin, CreateView):
 
 
 @method_decorator(transaction.atomic, name="dispatch")
-class UserUpdateView(AdminRequiredMixin, UpdateView):
+class UserUpdateView(PermissionRequiredMixin, UpdateView):
+    permission_action = "users.manage"
     model = User
     # The default name ("user") would hide the signed-in user in the layout.
     context_object_name = "edited_user"
@@ -77,7 +80,9 @@ class UserUpdateView(AdminRequiredMixin, UpdateView):
 
 
 @method_decorator(transaction.atomic, name="dispatch")
-class UserActiveUpdateView(AdminRequiredMixin, View):
+class UserActiveUpdateView(PermissionRequiredMixin, View):
+    permission_action = "users.manage"
+
     def post(self, request, pk):
         user = get_object_or_404(User, pk=pk)
         user.is_active = not user.is_active
@@ -109,7 +114,9 @@ class UserActiveUpdateView(AdminRequiredMixin, View):
         )
 
 
-class UserResendInvitationView(AdminRequiredMixin, View):
+class UserResendInvitationView(PermissionRequiredMixin, View):
+    permission_action = "users.manage"
+
     def post(self, request, pk):
         user = get_object_or_404(User, pk=pk)
         send_invitation(user, request)

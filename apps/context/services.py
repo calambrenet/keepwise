@@ -1,26 +1,21 @@
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.access.policy import can, require
 from apps.context.models import Decision, Rule, RuleRevision
-from apps.context.permissions import (
-    can_manage,
-    can_manage_rule,
-    can_propose,
-    project_role,
-)
 
 
 def create_rule(*, user, title, content, order=0, client=None, project=None):
     if client and project:
         raise ValidationError("A rule cannot belong to both a client and a project.")
-    if project is None and not user.is_admin:
-        raise PermissionDenied
-    if project is not None and not can_propose(user, project):
-        raise PermissionDenied
+    if project is None:
+        require(user, "rules.manage_shared")
+    else:
+        require(user, "project.propose", project)
     status = (
         Rule.Status.ACTIVE
-        if project is None or project_role(user, project) in {"admin", "lead"}
+        if project is None or can(user, "project.approve", project)
         else Rule.Status.PROPOSED
     )
     return Rule.objects.create(
@@ -35,8 +30,7 @@ def create_rule(*, user, title, content, order=0, client=None, project=None):
 
 
 def update_rule(rule, *, user, title, content, order=None):
-    if not can_manage_rule(user, rule):
-        raise PermissionDenied
+    require(user, "rule.edit", rule)
     changed = rule.title != title or rule.content != content
     if rule.status == Rule.Status.ACTIVE and changed:
         RuleRevision.objects.create(
@@ -56,10 +50,7 @@ def update_rule(rule, *, user, title, content, order=None):
 
 
 def set_rule_status(rule, status, *, user):
-    if not can_manage_rule(user, rule) or (
-        rule.project_id and not can_manage(user, rule.project)
-    ):
-        raise PermissionDenied
+    require(user, "rule.change_status", rule)
     transitions = {
         Rule.Status.PROPOSED: {Rule.Status.ACTIVE, Rule.Status.ARCHIVED},
         Rule.Status.ACTIVE: {Rule.Status.ARCHIVED},
@@ -82,8 +73,7 @@ def create_decision(
     decided_on=None,
     supersedes=None,
 ):
-    if not can_propose(user, project):
-        raise PermissionDenied
+    require(user, "project.propose", project)
     if supersedes and (
         supersedes.project_id != project.pk
         or supersedes.status != Decision.Status.APPROVED
@@ -93,7 +83,7 @@ def create_decision(
         )
     status = (
         Decision.Status.APPROVED
-        if project_role(user, project) in {"admin", "lead"}
+        if can(user, "project.approve", project)
         else Decision.Status.PROPOSED
     )
     return Decision.objects.create(
@@ -111,10 +101,7 @@ def create_decision(
 def update_decision(
     decision, *, user, text, reason, origin, decided_on, supersedes=None
 ):
-    if decision.status != Decision.Status.PROPOSED or not (
-        can_manage(user, decision.project) or decision.author_id == user.pk
-    ):
-        raise PermissionDenied
+    require(user, "decision.edit", decision)
     if supersedes and (
         supersedes.project_id != decision.project_id
         or supersedes.status != Decision.Status.APPROVED
@@ -142,8 +129,7 @@ def update_decision(
 
 @transaction.atomic
 def approve_decision(decision, *, user):
-    if not can_manage(user, decision.project):
-        raise PermissionDenied
+    require(user, "decision.change_status", decision)
     decision = Decision.objects.select_for_update().get(pk=decision.pk)
     if decision.status != Decision.Status.PROPOSED:
         raise ValidationError("Only proposed decisions can be approved.")
@@ -168,8 +154,7 @@ def approve_decision(decision, *, user):
 
 
 def reject_decision(decision, *, user):
-    if not can_manage(user, decision.project):
-        raise PermissionDenied
+    require(user, "decision.change_status", decision)
     if decision.status != Decision.Status.PROPOSED:
         raise ValidationError("Only proposed decisions can be rejected.")
     decision.status = Decision.Status.REJECTED

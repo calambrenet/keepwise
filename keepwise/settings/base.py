@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "apps.organization",
     "apps.projects",
     "apps.context",
+    "apps.access",
 ]
 
 AUTH_USER_MODEL = "users.User"

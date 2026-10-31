@@ -1,14 +1,13 @@
 from django.contrib import messages
-from django.core.exceptions import PermissionDenied
 from django.db.models import Prefetch
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 
+from apps.access.policy import can, require, visible_projects
 from apps.context.context import render_context_markdown
 from apps.context.forms import DecisionForm, RuleForm
 from apps.context.models import Decision, Rule
-from apps.context.permissions import can_manage, can_manage_rule, can_propose
 from apps.context.services import (
     approve_decision,
     create_decision,
@@ -19,7 +18,6 @@ from apps.context.services import (
     update_rule,
 )
 from apps.projects.models import Client
-from apps.projects.views import visible_projects
 
 
 def project_for_user(request, client_slug, project_slug):
@@ -35,16 +33,13 @@ def rule_for_user(request, pk):
         Rule.objects.select_related("client", "project__client", "author"), pk=pk
     )
     if rule.project_id:
-        if not visible_projects(request.user).filter(pk=rule.project_id).exists():
-            raise Http404
-    elif not request.user.is_admin:
-        raise PermissionDenied
+        get_object_or_404(visible_projects(request.user), pk=rule.project_id)
+    require(request.user, "rule.view", rule)
     return rule
 
 
 def rule_list(request):
-    if not request.user.is_admin:
-        raise PermissionDenied
+    require(request.user, "rules.manage_shared")
     clients = Client.objects.order_by("name").prefetch_related(
         Prefetch("rules", queryset=Rule.objects.filter(project__isnull=True))
     )
@@ -61,8 +56,7 @@ def rule_list(request):
 
 
 def rule_create(request):
-    if not request.user.is_admin:
-        raise PermissionDenied
+    require(request.user, "rules.manage_shared")
     client = (
         get_object_or_404(Client, slug=request.GET["client"])
         if "client" in request.GET
@@ -88,8 +82,7 @@ def rule_create(request):
 
 def project_rule_create(request, client_slug, project_slug):
     project = project_for_user(request, client_slug, project_slug)
-    if not can_propose(request.user, project):
-        raise PermissionDenied
+    require(request.user, "project.propose", project)
     form = RuleForm(request.POST or None)
     if form.is_valid():
         rule = create_rule(
@@ -110,26 +103,20 @@ def project_rule_create(request, client_slug, project_slug):
 
 def rule_detail(request, pk):
     rule = rule_for_user(request, pk)
-    if (
-        rule.project_id
-        and not visible_projects(request.user).filter(pk=rule.project_id).exists()
-    ):
-        raise Http404
     return render(
         request,
         "context/rule_detail.html",
         {
             "rule": rule,
-            "can_manage_rule": can_manage_rule(request.user, rule),
-            "can_approve": not rule.project or can_manage(request.user, rule.project),
+            "can_manage_rule": can(request.user, "rule.edit", rule),
+            "can_approve": can(request.user, "rule.change_status", rule),
         },
     )
 
 
 def rule_edit(request, pk):
     rule = rule_for_user(request, pk)
-    if not can_manage_rule(request.user, rule):
-        raise PermissionDenied
+    require(request.user, "rule.edit", rule)
     form = RuleForm(request.POST or None, instance=rule)
     if form.is_valid():
         rule.refresh_from_db()
@@ -172,7 +159,7 @@ def decision_list(request, client_slug, project_slug):
             "superseded": [
                 d for d in decisions if d.status == Decision.Status.SUPERSEDED
             ],
-            "can_propose": can_propose(request.user, project),
+            "can_propose": can(request.user, "project.propose", project),
         },
     )
 
@@ -184,13 +171,13 @@ def decision_for_user(request, pk):
     )
     if not visible_projects(request.user).filter(pk=decision.project_id).exists():
         raise Http404
+    require(request.user, "decision.view", decision)
     return decision
 
 
 def decision_create(request, client_slug, project_slug):
     project = project_for_user(request, client_slug, project_slug)
-    if not can_propose(request.user, project):
-        raise PermissionDenied
+    require(request.user, "project.propose", project)
     form = DecisionForm(request.POST or None, project=project)
     if form.is_valid():
         decision = create_decision(
@@ -221,23 +208,15 @@ def decision_detail(request, pk):
         "context/decision_detail.html",
         {
             "decision": decision,
-            "can_edit": decision.status == Decision.Status.PROPOSED
-            and (
-                can_manage(request.user, decision.project)
-                or decision.author_id == request.user.pk
-            ),
-            "can_manage": can_manage(request.user, decision.project),
+            "can_edit": can(request.user, "decision.edit", decision),
+            "can_manage": can(request.user, "decision.change_status", decision),
         },
     )
 
 
 def decision_edit(request, pk):
     decision = decision_for_user(request, pk)
-    if decision.status != Decision.Status.PROPOSED or not (
-        can_manage(request.user, decision.project)
-        or decision.author_id == request.user.pk
-    ):
-        raise PermissionDenied
+    require(request.user, "decision.edit", decision)
     form = DecisionForm(
         request.POST or None, instance=decision, project=decision.project
     )

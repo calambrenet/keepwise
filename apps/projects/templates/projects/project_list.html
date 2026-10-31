@@ -1,9 +1,9 @@
 {% extends "panel/base.html" %}
-{% load i18n %}
+{% load i18n access %}
 {% block title %}{% translate "Projects" %} · {% translate "KeepWise" %}{% endblock %}
 {% block page_title %}{% translate "Projects" %}{% endblock %}
-{% block page_description %}<p class="page-description">{% if user.is_admin %}{% translate "All projects, grouped by client." %}{% else %}{% translate "Projects you are a member of." %}{% endif %}</p>{% endblock %}
-{% block page_actions %}{% if user.is_admin %}<a class="btn btn-primary" href="{% url 'project_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create project" %}</a>{% endif %}{% endblock %}
+{% block page_description %}<p class="page-description">{% can "users.manage" as can_manage_users %}{% if can_manage_users %}{% translate "All projects, grouped by client." %}{% else %}{% translate "Projects you are a member of." %}{% endif %}</p>{% endblock %}
+{% block page_actions %}{% can "projects.create" as can_create_project %}{% if can_create_project %}<a class="btn btn-primary" href="{% url 'project_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create project" %}</a>{% endif %}{% endblock %}
 {% block content %}
   {% regroup projects by client as client_groups %}
   <div class="space-y-6">
@@ -37,7 +37,8 @@
       <div class="card empty-state">
         <span class="empty-state-icon">{% include "panel/icons/folder.svg" %}</span>
         <p class="font-medium">{% translate "No projects to show." %}</p>
-        {% if user.is_admin %}
+        {% can "users.manage" as can_manage_users %}
+        {% if can_manage_users %}
           <p class="max-w-sm text-fg-muted">{% translate "Create a project and add the people who work on it." %}</p>
           <a class="btn btn-primary mt-2" href="{% url 'project_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create project" %}</a>
         {% else %}

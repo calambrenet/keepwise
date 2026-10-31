@@ -6,6 +6,7 @@ from apps.projects.models import Client, Membership, Project
 def test_member_cannot_manage_clients_or_projects(
     client, member, client_record, project
 ):
+    Membership.objects.create(user=member, project=project)
     client.force_login(member)
     urls = [
         reverse("client_list"),

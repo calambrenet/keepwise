@@ -3,7 +3,8 @@ from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
-from apps.panel.mixins import AdminRequiredMixin
+from apps.access.mixins import PermissionRequiredMixin
+from apps.access.policy import can, visible_projects
 from apps.projects.forms import (
     ClientForm,
     MembershipForm,
@@ -14,30 +15,28 @@ from apps.projects.forms import (
 from apps.projects.models import Client, Membership, Project, Repository
 
 
-class ClientListView(AdminRequiredMixin, ListView):
+class ClientListView(PermissionRequiredMixin, ListView):
+    permission_action = "clients.manage"
     model = Client
     template_name = "projects/client_list.html"
     context_object_name = "clients"
     queryset = Client.objects.order_by("name")
 
 
-class ClientCreateView(AdminRequiredMixin, CreateView):
+class ClientCreateView(PermissionRequiredMixin, CreateView):
+    permission_action = "clients.manage"
     model = Client
     form_class = ClientForm
     template_name = "projects/client_form.html"
     success_url = reverse_lazy("client_list")
 
 
-class ClientUpdateView(AdminRequiredMixin, UpdateView):
+class ClientUpdateView(PermissionRequiredMixin, UpdateView):
+    permission_action = "clients.manage"
     model = Client
     form_class = ClientForm
     template_name = "projects/client_form.html"
     success_url = reverse_lazy("client_list")
-
-
-def visible_projects(user):
-    projects = Project.objects.visible_to(user).select_related("client")
-    return projects if user.is_admin else projects.active()
 
 
 class ProjectListView(ListView):
@@ -45,7 +44,11 @@ class ProjectListView(ListView):
     context_object_name = "projects"
 
     def get_queryset(self):
-        return visible_projects(self.request.user).order_by("client__name", "name")
+        return (
+            visible_projects(self.request.user)
+            .select_related("client")
+            .order_by("client__name", "name")
+        )
 
 
 def members_context(project, member_form=None):
@@ -69,7 +72,7 @@ class ProjectDetailView(DetailView):
     context_object_name = "project"
 
     def get_queryset(self):
-        return visible_projects(self.request.user)
+        return visible_projects(self.request.user).select_related("client")
 
     def get_object(self, queryset=None):
         return get_object_or_404(
@@ -82,7 +85,7 @@ class ProjectDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         member_form = None
         repository_form = None
-        if self.request.user.is_admin:
+        if can(self.request.user, "project.manage_members", self.object):
             member_form = MembershipForm(project=self.object)
             repository_form = RepositoryForm()
         context.update(members_context(self.object, member_form))
@@ -99,7 +102,8 @@ class ProjectFormContextMixin:
         return context
 
 
-class ProjectCreateView(AdminRequiredMixin, ProjectFormContextMixin, CreateView):
+class ProjectCreateView(PermissionRequiredMixin, ProjectFormContextMixin, CreateView):
+    permission_action = "projects.create"
     model = Project
     form_class = ProjectForm
     template_name = "projects/project_form.html"
@@ -114,7 +118,8 @@ class ProjectCreateView(AdminRequiredMixin, ProjectFormContextMixin, CreateView)
         )
 
 
-class ProjectUpdateView(AdminRequiredMixin, ProjectFormContextMixin, UpdateView):
+class ProjectUpdateView(PermissionRequiredMixin, ProjectFormContextMixin, UpdateView):
+    permission_action = "project.edit"
     model = Project
     form_class = ProjectForm
     template_name = "projects/project_form.html"
@@ -122,6 +127,13 @@ class ProjectUpdateView(AdminRequiredMixin, ProjectFormContextMixin, UpdateView)
     def get_object(self, queryset=None):
         return get_object_or_404(
             Project.objects.select_related("client"),
+            client__slug=self.kwargs["client_slug"],
+            slug=self.kwargs["project_slug"],
+        )
+
+    def get_permission_object(self):
+        return get_object_or_404(
+            visible_projects(self.request.user),
             client__slug=self.kwargs["client_slug"],
             slug=self.kwargs["project_slug"],
         )
@@ -144,6 +156,15 @@ def get_action_project(client_slug, project_slug):
     )
 
 
+class ProjectActionPermissionMixin(PermissionRequiredMixin):
+    def get_permission_object(self):
+        return get_object_or_404(
+            visible_projects(self.request.user),
+            client__slug=self.kwargs["client_slug"],
+            slug=self.kwargs["project_slug"],
+        )
+
+
 def render_members(request, project, member_form):
     return render(
         request,
@@ -160,7 +181,9 @@ def render_repositories(request, project, repository_form):
     )
 
 
-class MemberAddView(AdminRequiredMixin, View):
+class MemberAddView(ProjectActionPermissionMixin, View):
+    permission_action = "project.manage_members"
+
     def post(self, request, client_slug, project_slug):
         project = get_action_project(client_slug, project_slug)
         form = MembershipForm(request.POST, project=project)
@@ -172,7 +195,9 @@ class MemberAddView(AdminRequiredMixin, View):
         return render_members(request, project, form)
 
 
-class MemberRoleUpdateView(AdminRequiredMixin, View):
+class MemberRoleUpdateView(ProjectActionPermissionMixin, View):
+    permission_action = "project.manage_members"
+
     def post(self, request, client_slug, project_slug, pk):
         project = get_action_project(client_slug, project_slug)
         membership = get_object_or_404(Membership, pk=pk, project=project)
@@ -182,7 +207,9 @@ class MemberRoleUpdateView(AdminRequiredMixin, View):
         return render_members(request, project, MembershipForm(project=project))
 
 
-class MemberRemoveView(AdminRequiredMixin, View):
+class MemberRemoveView(ProjectActionPermissionMixin, View):
+    permission_action = "project.manage_members"
+
     def post(self, request, client_slug, project_slug, pk):
         project = get_action_project(client_slug, project_slug)
         membership = get_object_or_404(Membership, pk=pk, project=project)
@@ -190,7 +217,9 @@ class MemberRemoveView(AdminRequiredMixin, View):
         return render_members(request, project, MembershipForm(project=project))
 
 
-class RepositoryAddView(AdminRequiredMixin, View):
+class RepositoryAddView(ProjectActionPermissionMixin, View):
+    permission_action = "project.manage_repositories"
+
     def post(self, request, client_slug, project_slug):
         project = get_action_project(client_slug, project_slug)
         form = RepositoryForm(request.POST)
@@ -202,7 +231,9 @@ class RepositoryAddView(AdminRequiredMixin, View):
         return render_repositories(request, project, form)
 
 
-class RepositoryRemoveView(AdminRequiredMixin, View):
+class RepositoryRemoveView(ProjectActionPermissionMixin, View):
+    permission_action = "project.manage_repositories"
+
     def post(self, request, client_slug, project_slug, pk):
         project = get_action_project(client_slug, project_slug)
         repository = get_object_or_404(Repository, pk=pk, project=project)

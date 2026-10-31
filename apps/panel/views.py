@@ -3,13 +3,14 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
+from apps.access.policy import can, visible_projects
 from apps.projects.models import Client, Project
 from apps.users.models import Team
 
 
 def home(request):
     user = request.user
-    if user.is_admin:
+    if can(user, "users.manage"):
         context = {
             "stats": [
                 {
@@ -40,8 +41,7 @@ def home(request):
         }
     else:
         context = {
-            "projects": Project.objects.visible_to(user)
-            .active()
+            "projects": visible_projects(user)
             .select_related("client")
             .order_by("client__name", "name")
         }

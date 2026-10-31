@@ -1,16 +1,17 @@
 {% extends "panel/base.html" %}
-{% load i18n %}
+{% load i18n access %}
 {% block title %}{% translate "Home" %} · {% translate "KeepWise" %}{% endblock %}
 {% block page_title %}{% if user.first_name %}{% blocktranslate with name=user.first_name %}Hello, {{ name }}{% endblocktranslate %}{% else %}{% translate "Welcome" %}{% endif %}{% endblock %}
 {% block page_description %}<p class="page-description">{% translate "Your company's memory, available to any AI." %}</p>{% endblock %}
 {% block page_actions %}
-  {% if user.is_admin %}
-    <a class="btn btn-secondary" href="{% url 'user_create' %}">{% include "panel/icons/mail.svg" %}{% translate "Invite user" %}</a>
-    <a class="btn btn-primary" href="{% url 'project_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create project" %}</a>
-  {% endif %}
+  {% can "users.manage" as can_manage_users %}
+  {% if can_manage_users %}<a class="btn btn-secondary" href="{% url 'user_create' %}">{% include "panel/icons/mail.svg" %}{% translate "Invite user" %}</a>{% endif %}
+  {% can "projects.create" as can_create_project %}
+  {% if can_create_project %}<a class="btn btn-primary" href="{% url 'project_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create project" %}</a>{% endif %}
 {% endblock %}
 {% block content %}
-  {% if user.is_admin %}
+  {% can "users.manage" as can_manage_users %}
+  {% if can_manage_users %}
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {% for stat in stats %}
         <a class="stat" href="{{ stat.url }}">

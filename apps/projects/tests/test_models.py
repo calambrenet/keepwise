@@ -42,18 +42,6 @@ def test_active_excludes_projects_with_inactive_client(project):
     assert project not in Project.objects.active()
 
 
-def test_visible_to_for_admin_and_member(admin, member, project, client_record):
-    other_project = Project.objects.create(
-        client=client_record,
-        name="Otro proyecto",
-        slug="otro-proyecto",
-    )
-    Membership.objects.create(user=member, project=project)
-
-    assert set(Project.objects.visible_to(admin)) == {project, other_project}
-    assert list(Project.objects.visible_to(member)) == [project]
-
-
 def test_duplicate_membership_is_rejected(member, project):
     Membership.objects.create(user=member, project=project)
 

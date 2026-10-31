@@ -1,7 +1,7 @@
 from django import template
 
+from apps.access.policy import can
 from apps.context.models import Decision, Rule
-from apps.context.permissions import can_propose
 
 register = template.Library()
 
@@ -22,5 +22,5 @@ def project_context_cards(project, user):
         "pending_decision_count": Decision.objects.filter(
             project=project, status=Decision.Status.PROPOSED
         ).count(),
-        "can_propose_context": can_propose(user, project),
+        "can_propose_context": can(user, "project.propose", project),
     }

@@ -1,5 +1,5 @@
 {% extends "panel/base.html" %}
-{% load i18n context_panel %}
+{% load i18n access context_panel %}
 {% block title %}{{ project.name }} · {% translate "KeepWise" %}{% endblock %}
 {% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}"><a href="{% url 'project_list' %}">{% translate "Projects" %}</a>{% include "panel/icons/chevron-right.svg" %}<span>{{ project.client.name }}</span>{% include "panel/icons/chevron-right.svg" %}<span class="text-fg">{{ project.name }}</span></nav>{% endblock %}
 {% block page_title %}{{ project.name }}{% endblock %}
@@ -9,7 +9,7 @@
     {% if project.is_active and project.client.is_active %}<span class="badge badge-success badge-dot">{% translate "Active" %}</span>{% else %}<span class="badge badge-neutral badge-dot">{% translate "Inactive" %}</span>{% endif %}
   </div>
 {% endblock %}
-{% block page_actions %}<a class="btn btn-secondary" href="{% url 'project_context_preview' project.client.slug project.slug %}">{% translate "Context preview" %}</a>{% if user.is_admin %}<a class="btn btn-secondary" href="{% url 'project_edit' project.client.slug project.slug %}">{% include "panel/icons/pencil.svg" %}{% translate "Edit project" %}</a>{% endif %}{% endblock %}
+{% block page_actions %}<a class="btn btn-secondary" href="{% url 'project_context_preview' project.client.slug project.slug %}">{% translate "Context preview" %}</a>{% can "project.edit" project as can_edit_project %}{% if can_edit_project %}<a class="btn btn-secondary" href="{% url 'project_edit' project.client.slug project.slug %}">{% include "panel/icons/pencil.svg" %}{% translate "Edit project" %}</a>{% endif %}{% endblock %}
 {% block content %}
   <section class="card mb-6">
     <dl class="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2">

@@ -1,9 +1,12 @@
-{% load i18n %}
+{% load i18n access %}
 <a class="nav-link" href="{% url 'home' %}"{% if nav_section == "home" %} aria-current="page"{% endif %}>{% include "panel/icons/home.svg" %}{% translate "Home" %}</a>
 <a class="nav-link" href="{% url 'project_list' %}"{% if nav_section == "projects" %} aria-current="page"{% endif %}>{% include "panel/icons/folder.svg" %}{% translate "Projects" %}</a>
-{% if user.is_admin %}
+{% can "rules.manage_shared" as can_manage_shared_rules %}{% if can_manage_shared_rules %}
   <a class="nav-link" href="{% url 'rule_list' %}"{% if nav_section == "rules" %} aria-current="page"{% endif %}>{% include "panel/icons/folder.svg" %}{% translate "Rules" %}</a>
+{% endif %}{% can "clients.manage" as can_manage_clients %}{% if can_manage_clients %}
   <a class="nav-link" href="{% url 'client_list' %}"{% if nav_section == "clients" %} aria-current="page"{% endif %}>{% include "panel/icons/building.svg" %}{% translate "Clients" %}</a>
+{% endif %}{% can "users.manage" as can_manage_users %}{% if can_manage_users %}
   <a class="nav-link" href="{% url 'user_list' %}"{% if nav_section == "users" %} aria-current="page"{% endif %}>{% include "panel/icons/user.svg" %}{% translate "Users" %}</a>
+{% endif %}{% can "teams.manage" as can_manage_teams %}{% if can_manage_teams %}
   <a class="nav-link" href="{% url 'team_list' %}"{% if nav_section == "teams" %} aria-current="page"{% endif %}>{% include "panel/icons/users.svg" %}{% translate "Teams" %}</a>
 {% endif %}

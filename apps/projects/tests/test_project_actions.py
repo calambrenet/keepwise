@@ -1,3 +1,4 @@
+import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
@@ -196,3 +197,33 @@ def test_member_sees_members_and_repositories_read_only(client, member, project)
     assert repository.url in content
     assert action_url("project_member_add", project) not in content
     assert action_url("project_repository_add", project) not in content
+
+
+@pytest.mark.django_db
+def test_project_detail_actions_follow_admin_lead_member_policy(
+    client, admin, member, project
+):
+    lead = User.objects.create_user(email="lead@example.com")
+    Membership.objects.create(user=lead, project=project, role=Membership.Role.LEAD)
+    Membership.objects.create(user=member, project=project)
+
+    admin_only_urls = (
+        action_url("project_edit", project),
+        action_url("project_member_add", project),
+        action_url("project_repository_add", project),
+    )
+    shared_urls = (
+        action_url("project_context_preview", project),
+        action_url("project_rule_create", project),
+        action_url("decision_create", project),
+    )
+
+    for user, is_admin in ((admin, True), (lead, False), (member, False)):
+        client.force_login(user)
+        response = client.get(action_url("project_detail", project))
+        assert response.status_code == 200
+        content = response.content.decode()
+        for url in admin_only_urls:
+            assert (url in content) is is_admin
+        for url in shared_urls:
+            assert url in content
