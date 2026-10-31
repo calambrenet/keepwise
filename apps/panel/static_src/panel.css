@@ -2,6 +2,7 @@
 @source "../templates";
 @source "../../users/templates";
 @source "../../projects/templates";
+@source "../../context/templates";
 
 /* Dark utilities follow the theme chosen in the panel, not only the OS. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -191,6 +192,58 @@
 }
 
 @layer components {
+  .prose-kw {
+    @apply max-w-none break-words leading-7 text-fg;
+  }
+
+  .prose-kw h1,
+  .prose-kw h2,
+  .prose-kw h3 {
+    @apply mt-6 mb-3 font-semibold leading-tight text-fg;
+  }
+
+  .prose-kw h1 {
+    @apply text-2xl;
+  }
+
+  .prose-kw h2 {
+    @apply text-xl;
+  }
+
+  .prose-kw h3 {
+    @apply text-base;
+  }
+
+  .prose-kw ul,
+  .prose-kw ol {
+    @apply my-3 pl-6;
+  }
+
+  .prose-kw ul {
+    @apply list-disc;
+  }
+
+  .prose-kw ol {
+    @apply list-decimal;
+  }
+
+  .prose-kw code,
+  .prose-kw pre {
+    @apply rounded bg-surface-muted px-1.5 py-1 font-mono text-[0.8125rem];
+  }
+
+  .prose-kw pre {
+    @apply my-4 overflow-x-auto p-4;
+  }
+
+  .prose-kw pre code {
+    @apply bg-transparent p-0;
+  }
+
+  .prose-kw blockquote {
+    @apply my-4 border-l-2 border-border-strong pl-4 text-fg-muted;
+  }
+
   /* Buttons */
   .btn {
     @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0;

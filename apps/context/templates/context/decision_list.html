@@ -1,0 +1,15 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Decisions" %} · {{ project.name }} · {% translate "KeepWise" %}{% endblock %}
+{% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}"><a href="{% url 'project_list' %}">{% translate "Projects" %}</a>{% include "panel/icons/chevron-right.svg" %}<a href="{% url 'project_detail' project.client.slug project.slug %}">{{ project.name }}</a>{% include "panel/icons/chevron-right.svg" %}<span>{% translate "Decisions" %}</span></nav>{% endblock %}
+{% block page_title %}{% translate "Decisions" %}{% endblock %}
+{% block page_description %}<p class="page-description">{{ project.full_slug }}</p>{% endblock %}
+{% block page_actions %}{% if can_propose %}<a class="btn btn-primary" href="{% url 'decision_create' project.client.slug project.slug %}">{% include "panel/icons/plus.svg" %}{% translate "Record decision" %}</a>{% endif %}{% endblock %}
+{% block content %}
+  <div class="space-y-6">
+    {% include "context/_decision_section.html" with heading="In force" decisions=approved %}
+    {% include "context/_decision_section.html" with heading="Proposed" decisions=proposed %}
+    {% include "context/_decision_section.html" with heading="Rejected" decisions=rejected %}
+    {% include "context/_decision_section.html" with heading="Superseded" decisions=superseded %}
+  </div>
+{% endblock %}

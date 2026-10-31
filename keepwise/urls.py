@@ -34,6 +34,8 @@ urlpatterns = [
     path("i18n/setlang/", login_not_required(set_language), name="set_language"),
     path("clients/", include("apps.projects.client_urls")),
     path("projects/", include("apps.projects.project_urls")),
+    path("projects/", include("apps.context.project_urls")),
+    path("rules/", include("apps.context.urls")),
     path("teams/", include("apps.users.team_urls")),
     path("users/", include("apps.users.urls")),
 ]

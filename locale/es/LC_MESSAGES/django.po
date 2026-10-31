@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:51+0100\n"
+"POT-Creation-Date: 2026-10-31 17:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,6 +18,517 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
 "1 : 2;\n"
+
+#: apps/context/forms.py:23
+msgid "Optionally replace an approved decision."
+msgstr "Opcionalmente, sustituye una decisión aprobada."
+
+#: apps/context/forms.py:31
+msgid "No decision"
+msgstr "Ninguna decisión"
+
+#: apps/context/models.py:31 apps/context/models.py:122
+msgid "Proposed"
+msgstr "Propuesta"
+
+#: apps/context/models.py:32
+#: apps/projects/templates/projects/client_list.html:32
+#: apps/projects/templates/projects/project_detail.html:9
+#: apps/users/templates/users/_user_row.html:14
+#: apps/users/templates/users/user_form.html:28
+msgid "Active"
+msgstr "Activo"
+
+#: apps/context/models.py:33
+msgid "Archived"
+msgstr "Archivada"
+
+#: apps/context/models.py:41 apps/projects/models.py:13
+#: apps/projects/models.py:43
+#: apps/projects/templates/projects/project_form.html:25
+#: apps/projects/templates/projects/project_form.html:27
+#: apps/projects/templates/projects/project_form.html:65
+msgid "client"
+msgstr "cliente"
+
+#: apps/context/models.py:49 apps/context/models.py:131
+#: apps/projects/models.py:54 apps/projects/models.py:86
+#: apps/projects/models.py:138
+#: apps/projects/templates/projects/project_form.html:25
+#: apps/projects/templates/projects/project_form.html:27
+#: apps/projects/templates/projects/project_form.html:65
+msgid "project"
+msgstr "proyecto"
+
+#: apps/context/models.py:51 apps/context/models.py:93
+msgid "title"
+msgstr "título"
+
+#: apps/context/models.py:52 apps/context/models.py:94
+msgid "content"
+msgstr "contenido"
+
+#: apps/context/models.py:53
+msgid "order"
+msgstr "orden"
+
+#: apps/context/models.py:55 apps/context/models.py:139
+msgid "status"
+msgstr "estado"
+
+#: apps/context/models.py:62 apps/context/models.py:100
+#: apps/context/models.py:146
+msgid "author"
+msgstr "autor"
+
+#: apps/context/models.py:64 apps/context/models.py:92
+msgid "version"
+msgstr "versión"
+
+#: apps/context/models.py:65 apps/context/models.py:102
+#: apps/context/models.py:157
+msgid "created at"
+msgstr "fecha de creación"
+
+#: apps/context/models.py:66 apps/context/models.py:158
+msgid "updated at"
+msgstr "última actualización"
+
+#: apps/context/models.py:71 apps/context/models.py:90
+msgid "rule"
+msgstr "regla"
+
+#: apps/context/models.py:72
+msgid "rules"
+msgstr "reglas"
+
+#: apps/context/models.py:106
+msgid "rule revision"
+msgstr "revisión de regla"
+
+#: apps/context/models.py:107
+msgid "rule revisions"
+msgstr "revisiones de regla"
+
+#: apps/context/models.py:115
+msgid "Manual"
+msgstr "Manual"
+
+#: apps/context/models.py:116
+msgid "Meeting"
+msgstr "Reunión"
+
+#: apps/context/models.py:117
+msgid "Chat"
+msgstr "Chat"
+
+#: apps/context/models.py:118
+msgid "Pull request"
+msgstr "Solicitud de cambios"
+
+#: apps/context/models.py:119
+msgid "Other"
+msgstr "Otro"
+
+#: apps/context/models.py:123
+msgid "Approved"
+msgstr "Aprobada"
+
+#: apps/context/models.py:124
+msgid "Rejected"
+msgstr "Rechazada"
+
+#: apps/context/models.py:125
+msgid "Superseded"
+msgstr "Sustituida"
+
+#: apps/context/models.py:133
+msgid "text"
+msgstr "texto"
+
+#: apps/context/models.py:134
+msgid "reason"
+msgstr "motivo"
+
+#: apps/context/models.py:136
+msgid "origin"
+msgstr "origen"
+
+#: apps/context/models.py:148
+msgid "decided on"
+msgstr "fecha de decisión"
+
+#: apps/context/models.py:155
+msgid "supersedes"
+msgstr "sustituye a"
+
+#: apps/context/models.py:162
+msgid "decision"
+msgstr "decisión"
+
+#: apps/context/models.py:163
+msgid "decisions"
+msgstr "decisiones"
+
+#: apps/context/templates/context/_decision_section.html:8
+msgid "Replaces"
+msgstr "Sustituye a"
+
+#: apps/context/templates/context/_decision_section.html:9
+#: apps/context/templates/context/decision_detail.html:10
+msgid "Replaced by"
+msgstr "Sustituida por"
+
+#: apps/context/templates/context/_decision_section.html:11
+msgid "No decisions in this section."
+msgstr "No hay decisiones en esta sección."
+
+#: apps/context/templates/context/_project_cards.html:3
+#: apps/context/templates/context/rule_detail.html:4
+#: apps/context/templates/context/rule_form.html:4
+#: apps/context/templates/context/rule_list.html:3
+#: apps/context/templates/context/rule_list.html:4
+#: apps/panel/templates/panel/_nav_links.html:5
+msgid "Rules"
+msgstr "Reglas"
+
+#: apps/context/templates/context/_project_cards.html:3
+#, python-format
+msgid "%(count)s active"
+msgid_plural "%(count)s active"
+msgstr[0] "%(count)s activa"
+msgstr[1] "%(count)s activas"
+msgstr[2] "%(count)s activas"
+
+#: apps/context/templates/context/_project_cards.html:3
+#: apps/context/templates/context/_project_cards.html:4
+#, python-format
+msgid "%(count)s pending"
+msgid_plural "%(count)s pending"
+msgstr[0] "%(count)s pendiente"
+msgstr[1] "%(count)s pendientes"
+msgstr[2] "%(count)s pendientes"
+
+#: apps/context/templates/context/_project_cards.html:3
+msgid "Guidance that shapes the context agents receive."
+msgstr "Directrices que definen el contexto que reciben los agentes."
+
+#: apps/context/templates/context/_project_cards.html:3
+msgid "Propose a rule"
+msgstr "Proponer una regla"
+
+#: apps/context/templates/context/_project_cards.html:4
+#: apps/context/templates/context/decision_detail.html:4
+#: apps/context/templates/context/decision_form.html:4
+#: apps/context/templates/context/decision_list.html:3
+#: apps/context/templates/context/decision_list.html:4
+#: apps/context/templates/context/decision_list.html:5
+msgid "Decisions"
+msgstr "Decisiones"
+
+#: apps/context/templates/context/_project_cards.html:4
+#, python-format
+msgid "%(count)s in force"
+msgid_plural "%(count)s in force"
+msgstr[0] "%(count)s vigente"
+msgstr[1] "%(count)s vigentes"
+msgstr[2] "%(count)s vigentes"
+
+#: apps/context/templates/context/_project_cards.html:4
+msgid "The decisions currently in force and their history."
+msgstr "Las decisiones vigentes y su historial."
+
+#: apps/context/templates/context/_project_cards.html:4
+msgid "View decisions"
+msgstr "Ver decisiones"
+
+#: apps/context/templates/context/_project_cards.html:4
+#: apps/context/templates/context/decision_form.html:3
+#: apps/context/templates/context/decision_form.html:5
+#: apps/context/templates/context/decision_form.html:7
+#: apps/context/templates/context/decision_list.html:7
+msgid "Record decision"
+msgstr "Registrar decisión"
+
+#: apps/context/templates/context/decision_detail.html:3
+#: apps/context/templates/context/decision_form.html:3
+#: apps/context/templates/context/decision_list.html:3
+#: apps/context/templates/context/project_context_preview.html:3
+#: apps/context/templates/context/rule_detail.html:3
+#: apps/context/templates/context/rule_form.html:3
+#: apps/context/templates/context/rule_list.html:3
+#: apps/panel/templates/panel/auth_base.html:19
+#: apps/panel/templates/panel/base.html:9
+#: apps/panel/templates/panel/base.html:20
+#: apps/panel/templates/panel/home.html:3
+#: apps/panel/templates/registration/logged_out.html:3
+#: apps/panel/templates/registration/login.html:3
+#: apps/panel/templates/registration/password_change_done.html:3
+#: apps/panel/templates/registration/password_change_form.html:3
+#: apps/panel/templates/registration/password_reset_complete.html:3
+#: apps/panel/templates/registration/password_reset_confirm.html:3
+#: apps/panel/templates/registration/password_reset_done.html:3
+#: apps/panel/templates/registration/password_reset_form.html:3
+#: apps/projects/templates/projects/client_form.html:3
+#: apps/projects/templates/projects/client_list.html:3
+#: apps/projects/templates/projects/project_detail.html:3
+#: apps/projects/templates/projects/project_form.html:3
+#: apps/projects/templates/projects/project_list.html:3
+#: apps/users/templates/users/team_confirm_delete.html:3
+#: apps/users/templates/users/team_form.html:3
+#: apps/users/templates/users/team_list.html:3
+#: apps/users/templates/users/user_form.html:3
+#: apps/users/templates/users/user_list.html:3
+msgid "KeepWise"
+msgstr "KeepWise"
+
+#: apps/context/templates/context/decision_detail.html:4
+#: apps/context/templates/context/decision_form.html:4
+#: apps/context/templates/context/decision_list.html:4
+#: apps/context/templates/context/project_context_preview.html:4
+#: apps/context/templates/context/rule_detail.html:4
+#: apps/context/templates/context/rule_form.html:4
+#: apps/projects/templates/projects/client_form.html:4
+#: apps/projects/templates/projects/project_detail.html:4
+#: apps/projects/templates/projects/project_form.html:5
+#: apps/users/templates/users/team_confirm_delete.html:4
+#: apps/users/templates/users/team_form.html:4
+#: apps/users/templates/users/user_form.html:4
+msgid "Breadcrumbs"
+msgstr "Ruta de navegación"
+
+#: apps/context/templates/context/decision_detail.html:4
+#: apps/context/templates/context/decision_detail.html:5
+#: apps/context/templates/context/decision_detail.html:10
+msgid "Decision"
+msgstr "Decisión"
+
+#: apps/context/templates/context/decision_detail.html:7
+#: apps/context/templates/context/decision_form.html:4
+#: apps/context/templates/context/rule_detail.html:7
+#: apps/context/templates/context/rule_form.html:4
+#: apps/projects/templates/projects/client_list.html:34
+#: apps/projects/templates/projects/project_form.html:7
+#: apps/users/templates/users/_user_row.html:18
+#: apps/users/templates/users/team_list.html:30
+msgid "Edit"
+msgstr "Editar"
+
+#: apps/context/templates/context/decision_detail.html:10
+msgid "Reason"
+msgstr "Motivo"
+
+#: apps/context/templates/context/decision_detail.html:10
+msgid "Supersedes"
+msgstr "Sustituye a"
+
+#: apps/context/templates/context/decision_detail.html:10
+msgid "Recorded by"
+msgstr "Registrada por"
+
+#: apps/context/templates/context/decision_detail.html:11
+#: apps/context/templates/context/rule_detail.html:13
+#: apps/projects/templates/projects/client_list.html:16
+#: apps/users/templates/users/team_list.html:15
+#: apps/users/templates/users/user_list.html:16
+msgid "Actions"
+msgstr "Acciones"
+
+#: apps/context/templates/context/decision_detail.html:11
+#: apps/context/templates/context/rule_detail.html:16
+msgid "Approve"
+msgstr "Aprobar"
+
+#: apps/context/templates/context/decision_detail.html:11
+#: apps/context/templates/context/rule_detail.html:17
+msgid "Reject"
+msgstr "Rechazar"
+
+#: apps/context/templates/context/decision_detail.html:11
+msgid "Back to decisions"
+msgstr "Volver a las decisiones"
+
+#: apps/context/templates/context/decision_form.html:3
+#: apps/context/templates/context/decision_form.html:5
+msgid "Edit decision"
+msgstr "Editar decisión"
+
+#: apps/context/templates/context/decision_form.html:4
+#: apps/projects/templates/projects/client_form.html:4
+#: apps/projects/templates/projects/project_form.html:7
+#: apps/users/templates/users/team_form.html:4
+#: apps/users/templates/users/user_form.html:4
+msgid "New"
+msgstr "Nuevo"
+
+#: apps/context/templates/context/decision_form.html:7
+#: apps/context/templates/context/rule_form.html:7
+#: apps/panel/templates/registration/password_change_form.html:11
+#: apps/projects/templates/projects/client_form.html:11
+#: apps/projects/templates/projects/project_form.html:17
+#: apps/users/templates/users/team_confirm_delete.html:14
+#: apps/users/templates/users/team_form.html:11
+#: apps/users/templates/users/user_form.html:12
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: apps/context/templates/context/decision_form.html:7
+#: apps/context/templates/context/rule_form.html:7
+#: apps/projects/templates/projects/client_form.html:12
+#: apps/projects/templates/projects/project_form.html:18
+#: apps/users/templates/users/team_form.html:12
+#: apps/users/templates/users/user_form.html:13
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+#: apps/context/templates/context/decision_list.html:4
+#: apps/panel/templates/panel/_nav_links.html:3
+#: apps/projects/templates/projects/project_detail.html:4
+#: apps/projects/templates/projects/project_form.html:6
+#: apps/projects/templates/projects/project_list.html:3
+#: apps/projects/templates/projects/project_list.html:4
+#: apps/users/templates/users/user_form.html:37
+msgid "Projects"
+msgstr "Proyectos"
+
+#: apps/context/templates/context/project_context_preview.html:3
+#: apps/context/templates/context/project_context_preview.html:4
+#: apps/context/templates/context/project_context_preview.html:5
+#: apps/projects/templates/projects/project_detail.html:12
+msgid "Context preview"
+msgstr "Vista previa del contexto"
+
+#: apps/context/templates/context/project_context_preview.html:6
+msgid "The context assembled for this project."
+msgstr "El contexto recopilado para este proyecto."
+
+#: apps/context/templates/context/project_context_preview.html:9
+msgid "Rendered preview"
+msgstr "Vista previa renderizada"
+
+#: apps/context/templates/context/project_context_preview.html:10
+msgid "Markdown"
+msgstr "Markdown"
+
+#: apps/context/templates/context/project_context_preview.html:10
+msgid "Copy"
+msgstr "Copiar"
+
+#: apps/context/templates/context/project_context_preview.html:10
+msgid "Raw Markdown context"
+msgstr "Contexto Markdown sin procesar"
+
+#: apps/context/templates/context/project_context_preview.html:15
+msgid "Copied to clipboard."
+msgstr "Copiado al portapapeles."
+
+#: apps/context/templates/context/rule_detail.html:6
+#: apps/context/templates/context/rule_form.html:6
+msgid "Company-wide"
+msgstr "Toda la empresa"
+
+#: apps/context/templates/context/rule_detail.html:6
+#: apps/context/templates/context/rule_detail.html:11
+#, python-format
+msgid "Version %(version)s"
+msgstr "Versión %(version)s"
+
+#: apps/context/templates/context/rule_detail.html:11
+msgid "History"
+msgstr "Historial"
+
+#: apps/context/templates/context/rule_detail.html:19
+msgid "Archive"
+msgstr "Archivar"
+
+#: apps/context/templates/context/rule_detail.html:20
+msgid ""
+"Only a project lead or administrator can approve or reject this proposal."
+msgstr "Solo un responsable del proyecto o un administrador puede aprobar o rechazar esta propuesta."
+
+#: apps/context/templates/context/rule_detail.html:22
+msgid "Back to project"
+msgstr "Volver al proyecto"
+
+#: apps/context/templates/context/rule_detail.html:22
+msgid "All rules"
+msgstr "Todas las reglas"
+
+#: apps/context/templates/context/rule_form.html:3
+#: apps/context/templates/context/rule_form.html:5
+msgid "Edit rule"
+msgstr "Editar regla"
+
+#: apps/context/templates/context/rule_form.html:3
+#: apps/context/templates/context/rule_form.html:5
+#: apps/context/templates/context/rule_form.html:7
+msgid "Create rule"
+msgstr "Crear regla"
+
+#: apps/context/templates/context/rule_form.html:4
+msgid "New rule"
+msgstr "Nueva regla"
+
+#: apps/context/templates/context/rule_list.html:5
+msgid "Company and client guidance shared with AI agents."
+msgstr "Directrices de empresa y cliente compartidas con los agentes de IA."
+
+#: apps/context/templates/context/rule_list.html:6
+msgid "Company rule"
+msgstr "Regla de empresa"
+
+#: apps/context/templates/context/rule_list.html:10
+msgid "Company rules"
+msgstr "Reglas de empresa"
+
+#: apps/context/templates/context/rule_list.html:11
+msgid "No company rules yet."
+msgstr "Todavía no hay reglas de empresa."
+
+#: apps/context/templates/context/rule_list.html:15
+msgid "Client rule"
+msgstr "Regla de cliente"
+
+#: apps/context/templates/context/rule_list.html:16
+msgid "No client rules yet."
+msgstr "Todavía no hay reglas de cliente."
+
+#: apps/context/templates/context/rule_list.html:18
+#: apps/projects/templates/projects/client_list.html:43
+msgid "No clients yet."
+msgstr "Todavía no hay clientes."
+
+#: apps/context/views.py:80 apps/context/views.py:102
+msgid "Rule created."
+msgstr "Regla creada."
+
+#: apps/context/views.py:137
+msgid "Rule updated."
+msgstr "Regla actualizada."
+
+#: apps/context/views.py:148
+msgid "Rule approved."
+msgstr "Regla aprobada."
+
+#: apps/context/views.py:148
+msgid "Rule archived."
+msgstr "Regla archivada."
+
+#: apps/context/views.py:205
+msgid "Decision recorded."
+msgstr "Decisión registrada."
+
+#: apps/context/views.py:246
+msgid "Decision updated."
+msgstr "Decisión actualizada."
+
+#: apps/context/views.py:261
+msgid "Decision approved."
+msgstr "Decisión aprobada."
+
+#: apps/context/views.py:264
+msgid "Decision rejected."
+msgstr "Decisión rechazada."
 
 #: apps/organization/models.py:6 apps/projects/models.py:7
 #: apps/projects/models.py:45 apps/users/models.py:39
@@ -39,30 +550,21 @@ msgstr "Idioma"
 msgid "Home"
 msgstr "Inicio"
 
-#: apps/panel/templates/panel/_nav_links.html:3
-#: apps/projects/templates/projects/project_detail.html:4
-#: apps/projects/templates/projects/project_form.html:6
-#: apps/projects/templates/projects/project_list.html:3
-#: apps/projects/templates/projects/project_list.html:4
-#: apps/users/templates/users/user_form.html:37
-msgid "Projects"
-msgstr "Proyectos"
-
-#: apps/panel/templates/panel/_nav_links.html:5
+#: apps/panel/templates/panel/_nav_links.html:6
 #: apps/projects/templates/projects/client_form.html:4
 #: apps/projects/templates/projects/client_list.html:3
 #: apps/projects/templates/projects/client_list.html:4
 msgid "Clients"
 msgstr "Clientes"
 
-#: apps/panel/templates/panel/_nav_links.html:6
+#: apps/panel/templates/panel/_nav_links.html:7
 #: apps/users/templates/users/user_form.html:4
 #: apps/users/templates/users/user_list.html:3
 #: apps/users/templates/users/user_list.html:4
 msgid "Users"
 msgstr "Usuarios"
 
-#: apps/panel/templates/panel/_nav_links.html:7 apps/panel/views.py:34
+#: apps/panel/templates/panel/_nav_links.html:8 apps/panel/views.py:34
 #: apps/users/templates/users/team_confirm_delete.html:4
 #: apps/users/templates/users/team_form.html:4
 #: apps/users/templates/users/team_list.html:3
@@ -91,31 +593,6 @@ msgstr "Oscuro"
 #: apps/panel/templates/panel/_toasts.html:16
 msgid "Close"
 msgstr "Cerrar"
-
-#: apps/panel/templates/panel/auth_base.html:19
-#: apps/panel/templates/panel/base.html:9
-#: apps/panel/templates/panel/base.html:20
-#: apps/panel/templates/panel/home.html:3
-#: apps/panel/templates/registration/logged_out.html:3
-#: apps/panel/templates/registration/login.html:3
-#: apps/panel/templates/registration/password_change_done.html:3
-#: apps/panel/templates/registration/password_change_form.html:3
-#: apps/panel/templates/registration/password_reset_complete.html:3
-#: apps/panel/templates/registration/password_reset_confirm.html:3
-#: apps/panel/templates/registration/password_reset_done.html:3
-#: apps/panel/templates/registration/password_reset_form.html:3
-#: apps/projects/templates/projects/client_form.html:3
-#: apps/projects/templates/projects/client_list.html:3
-#: apps/projects/templates/projects/project_detail.html:3
-#: apps/projects/templates/projects/project_form.html:3
-#: apps/projects/templates/projects/project_list.html:3
-#: apps/users/templates/users/team_confirm_delete.html:3
-#: apps/users/templates/users/team_form.html:3
-#: apps/users/templates/users/team_list.html:3
-#: apps/users/templates/users/user_form.html:3
-#: apps/users/templates/users/user_list.html:3
-msgid "KeepWise"
-msgstr "KeepWise"
 
 #: apps/panel/templates/panel/auth_base.html:28
 #: apps/panel/templates/panel/home.html:5
@@ -228,15 +705,6 @@ msgid "Choose a new password for your account. You will stay signed in."
 msgstr ""
 "Elige una contraseña nueva para tu cuenta. Seguirás con la sesión iniciada."
 
-#: apps/panel/templates/registration/password_change_form.html:11
-#: apps/projects/templates/projects/client_form.html:11
-#: apps/projects/templates/projects/project_form.html:17
-#: apps/users/templates/users/team_confirm_delete.html:14
-#: apps/users/templates/users/team_form.html:11
-#: apps/users/templates/users/user_form.html:12
-msgid "Cancel"
-msgstr "Cancelar"
-
 #: apps/panel/templates/registration/password_reset_complete.html:3
 #: apps/panel/templates/registration/password_reset_complete.html:4
 msgid "Password reset complete"
@@ -328,11 +796,11 @@ msgstr "Usuarios activos"
 msgid "Select a client"
 msgstr "Selecciona un cliente"
 
-#: apps/projects/forms.py:57
+#: apps/projects/forms.py:58
 msgid "Select a user"
 msgstr "Selecciona un usuario"
 
-#: apps/projects/forms.py:80
+#: apps/projects/forms.py:81
 msgid "A repository with this remote already exists."
 msgstr "Ya existe un repositorio con este remoto."
 
@@ -348,13 +816,6 @@ msgstr "descripción"
 msgid "active"
 msgstr "activo"
 
-#: apps/projects/models.py:13 apps/projects/models.py:43
-#: apps/projects/templates/projects/project_form.html:25
-#: apps/projects/templates/projects/project_form.html:27
-#: apps/projects/templates/projects/project_form.html:64
-msgid "client"
-msgstr "cliente"
-
 #: apps/projects/models.py:14
 msgid "clients"
 msgstr "clientes"
@@ -362,14 +823,6 @@ msgstr "clientes"
 #: apps/projects/models.py:48
 msgid "stack"
 msgstr "stack"
-
-#: apps/projects/models.py:54 apps/projects/models.py:86
-#: apps/projects/models.py:138
-#: apps/projects/templates/projects/project_form.html:25
-#: apps/projects/templates/projects/project_form.html:27
-#: apps/projects/templates/projects/project_form.html:64
-msgid "project"
-msgstr "proyecto"
 
 #: apps/projects/models.py:55
 msgid "projects"
@@ -417,7 +870,7 @@ msgid "repositories"
 msgstr "repositorios"
 
 #: apps/projects/templates/projects/_members.html:4
-#: apps/projects/templates/projects/project_form.html:46
+#: apps/projects/templates/projects/project_form.html:47
 #: apps/users/templates/users/team_list.html:14
 msgid "Members"
 msgstr "Miembros"
@@ -445,7 +898,7 @@ msgid "Add member"
 msgstr "Añadir miembro"
 
 #: apps/projects/templates/projects/_repositories.html:4
-#: apps/projects/templates/projects/project_form.html:47
+#: apps/projects/templates/projects/project_form.html:48
 msgid "Repositories"
 msgstr "Repositorios"
 
@@ -474,29 +927,6 @@ msgstr "Editar cliente"
 msgid "Create client"
 msgstr "Crear cliente"
 
-#: apps/projects/templates/projects/client_form.html:4
-#: apps/projects/templates/projects/project_detail.html:4
-#: apps/projects/templates/projects/project_form.html:5
-#: apps/users/templates/users/team_confirm_delete.html:4
-#: apps/users/templates/users/team_form.html:4
-#: apps/users/templates/users/user_form.html:4
-msgid "Breadcrumbs"
-msgstr "Ruta de navegación"
-
-#: apps/projects/templates/projects/client_form.html:4
-#: apps/projects/templates/projects/project_form.html:7
-#: apps/users/templates/users/team_form.html:4
-#: apps/users/templates/users/user_form.html:4
-msgid "New"
-msgstr "Nuevo"
-
-#: apps/projects/templates/projects/client_form.html:12
-#: apps/projects/templates/projects/project_form.html:18
-#: apps/users/templates/users/team_form.html:12
-#: apps/users/templates/users/user_form.html:13
-msgid "Save changes"
-msgstr "Guardar cambios"
-
 #: apps/projects/templates/projects/client_list.html:5
 msgid "Companies you work for. Each client groups its projects."
 msgstr "Empresas para las que trabajáis. Cada cliente agrupa sus proyectos."
@@ -516,19 +946,6 @@ msgstr "Slug"
 msgid "Status"
 msgstr "Estado"
 
-#: apps/projects/templates/projects/client_list.html:16
-#: apps/users/templates/users/team_list.html:15
-#: apps/users/templates/users/user_list.html:16
-msgid "Actions"
-msgstr "Acciones"
-
-#: apps/projects/templates/projects/client_list.html:32
-#: apps/projects/templates/projects/project_detail.html:9
-#: apps/users/templates/users/_user_row.html:14
-#: apps/users/templates/users/user_form.html:28
-msgid "Active"
-msgstr "Activo"
-
 #: apps/projects/templates/projects/client_list.html:32
 #: apps/projects/templates/projects/project_detail.html:9
 #: apps/projects/templates/projects/project_list.html:29
@@ -536,17 +953,6 @@ msgstr "Activo"
 #: apps/users/templates/users/user_form.html:28
 msgid "Inactive"
 msgstr "Inactivo"
-
-#: apps/projects/templates/projects/client_list.html:34
-#: apps/projects/templates/projects/project_form.html:7
-#: apps/users/templates/users/_user_row.html:18
-#: apps/users/templates/users/team_list.html:30
-msgid "Edit"
-msgstr "Editar"
-
-#: apps/projects/templates/projects/client_list.html:43
-msgid "No clients yet."
-msgstr "Todavía no hay clientes."
 
 #: apps/projects/templates/projects/client_list.html:44
 msgid "Add your first client to start organizing its projects."
@@ -563,12 +969,12 @@ msgid "Client"
 msgstr "Cliente"
 
 #: apps/projects/templates/projects/project_detail.html:17
-#: apps/projects/templates/projects/project_form.html:37
+#: apps/projects/templates/projects/project_form.html:38
 msgid "Stack"
 msgstr "Stack"
 
 #: apps/projects/templates/projects/project_detail.html:18
-#: apps/projects/templates/projects/project_form.html:36
+#: apps/projects/templates/projects/project_form.html:37
 msgid "Description"
 msgstr "Descripción"
 
@@ -584,31 +990,41 @@ msgstr "Los agentes de IA lo usan para pedir el contexto de este proyecto:"
 msgid "The slug cannot be changed after the project is created."
 msgstr "El slug no se puede cambiar después de crear el proyecto."
 
-#: apps/projects/templates/projects/project_form.html:33
+#: apps/projects/templates/projects/project_form.html:29
+msgid "The client cannot be changed after the project is created."
+msgstr "El cliente no se puede cambiar después de crear el proyecto."
+
+#: apps/projects/templates/projects/project_form.html:34
 msgid "Writing for the AI"
 msgstr "Escribir para la IA"
 
-#: apps/projects/templates/projects/project_form.html:34
+#: apps/projects/templates/projects/project_form.html:35
 msgid ""
 "The description and the stack are part of the context agents receive. The "
 "more concrete, the better."
-msgstr "La descripción y el stack forman parte del contexto que reciben los agentes. Cuanto más concretos, mejor."
-
-#: apps/projects/templates/projects/project_form.html:36
-msgid "What the project does, for whom, and anything a newcomer should know."
-msgstr "Qué hace el proyecto, para quién y lo que debería saber alguien que llega nuevo."
+msgstr ""
+"La descripción y el stack forman parte del contexto que reciben los agentes. "
+"Cuanto más concretos, mejor."
 
 #: apps/projects/templates/projects/project_form.html:37
+msgid "What the project does, for whom, and anything a newcomer should know."
+msgstr ""
+"Qué hace el proyecto, para quién y lo que debería saber alguien que llega "
+"nuevo."
+
+#: apps/projects/templates/projects/project_form.html:38
 msgid ""
 "Languages, frameworks, database and where it runs. For example: Django 6, "
 "PostgreSQL 17, Hetzner."
-msgstr "Lenguajes, frameworks, base de datos y dónde se ejecuta. Por ejemplo: Django 6, PostgreSQL 17, Hetzner."
+msgstr ""
+"Lenguajes, frameworks, base de datos y dónde se ejecuta. Por ejemplo: Django "
+"6, PostgreSQL 17, Hetzner."
 
-#: apps/projects/templates/projects/project_form.html:44
+#: apps/projects/templates/projects/project_form.html:45
 msgid "In this project"
 msgstr "En este proyecto"
 
-#: apps/projects/templates/projects/project_form.html:49
+#: apps/projects/templates/projects/project_form.html:50
 msgid "Manage members and repositories"
 msgstr "Gestionar miembros y repositorios"
 
@@ -779,7 +1195,9 @@ msgstr "Último acceso"
 msgid ""
 "This user has not set a password yet. You can resend the invitation from the "
 "user list."
-msgstr "Este usuario todavía no ha establecido su contraseña. Puedes reenviarle la invitación desde la lista de usuarios."
+msgstr ""
+"Este usuario todavía no ha establecido su contraseña. Puedes reenviarle la "
+"invitación desde la lista de usuarios."
 
 #: apps/users/templates/users/user_form.html:45
 msgid "Not a member of any project."
@@ -795,7 +1213,8 @@ msgstr "Qué pasará después"
 
 #: apps/users/templates/users/user_form.html:62
 msgid "The user receives an email with a link to set their password."
-msgstr "El usuario recibe un correo con un enlace para establecer su contraseña."
+msgstr ""
+"El usuario recibe un correo con un enlace para establecer su contraseña."
 
 #: apps/users/templates/users/user_form.html:63
 #, python-format
@@ -815,7 +1234,8 @@ msgstr "Roles"
 
 #: apps/users/templates/users/user_form.html:73
 msgid "Manages users, teams, clients and projects, and sees every project."
-msgstr "Gestiona usuarios, equipos, clientes y proyectos, y ve todos los proyectos."
+msgstr ""
+"Gestiona usuarios, equipos, clientes y proyectos, y ve todos los proyectos."
 
 #: apps/users/templates/users/user_form.html:74
 msgid "Sees only the projects they are a member of."
@@ -837,7 +1257,7 @@ msgstr "Usuario"
 msgid "Role"
 msgstr "Rol"
 
-#: apps/users/views.py:48
+#: apps/users/views.py:49
 msgid ""
 "User created, but the invitation could not be sent. Resend it from the user "
 "list."
@@ -845,31 +1265,31 @@ msgstr ""
 "El usuario se ha creado, pero no se ha podido enviar la invitación. "
 "Reenvíala desde la lista de usuarios."
 
-#: apps/users/views.py:53
+#: apps/users/views.py:54
 msgid "User created and invitation sent."
 msgstr "Usuario creado e invitación enviada."
 
-#: apps/users/views.py:72
+#: apps/users/views.py:75
 msgid "User updated."
 msgstr "Usuario actualizado."
 
-#: apps/users/views.py:82
+#: apps/users/views.py:85
 msgid "User deactivated."
 msgstr "Usuario desactivado."
 
-#: apps/users/views.py:82
+#: apps/users/views.py:85
 msgid "User activated."
 msgstr "Usuario activado."
 
-#: apps/users/views.py:116
+#: apps/users/views.py:119
 msgid "Invitation sent."
 msgstr "Invitación enviada."
 
-#: keepwise/settings/base.py:95
+#: keepwise/settings/base.py:96
 msgid "Spanish"
 msgstr "español"
 
-#: keepwise/settings/base.py:95
+#: keepwise/settings/base.py:96
 msgid "English"
 msgstr "inglés"
 

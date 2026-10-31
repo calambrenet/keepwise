@@ -1,0 +1,20 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Rules" %} · {% translate "KeepWise" %}{% endblock %}
+{% block page_title %}{% translate "Rules" %}{% endblock %}
+{% block page_description %}<p class="page-description">{% translate "Company and client guidance shared with AI agents." %}</p>{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'rule_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Company rule" %}</a>{% endblock %}
+{% block content %}
+  <div class="space-y-6">
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">{% translate "Company rules" %}</h2></div>
+      {% if company_rules %}<div class="divide-y divide-border">{% for rule in company_rules %}<a class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 hover:bg-surface-muted" href="{% url 'rule_detail' rule.pk %}"><span class="font-medium">{{ rule.title }}</span><span class="badge {% if rule.status == 'active' %}badge-success{% elif rule.status == 'proposed' %}badge-warning{% else %}badge-neutral{% endif %}">{{ rule.get_status_display }}</span></a>{% endfor %}</div>{% else %}<p class="px-5 pb-5 text-sm text-fg-muted">{% translate "No company rules yet." %}</p>{% endif %}
+    </section>
+    {% for client in clients %}
+      <section class="card">
+        <div class="card-header flex flex-wrap items-center justify-between gap-3"><h2 class="card-title">{{ client.name }}</h2><a class="btn btn-secondary btn-sm" href="{% url 'rule_create' %}?client={{ client.slug }}">{% include "panel/icons/plus.svg" %}{% translate "Client rule" %}</a></div>
+        {% if client.rules.all %}<div class="divide-y divide-border">{% for rule in client.rules.all %}<a class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 hover:bg-surface-muted" href="{% url 'rule_detail' rule.pk %}"><span class="font-medium">{{ rule.title }}</span><span class="badge {% if rule.status == 'active' %}badge-success{% elif rule.status == 'proposed' %}badge-warning{% else %}badge-neutral{% endif %}">{{ rule.get_status_display }}</span></a>{% endfor %}</div>{% else %}<p class="px-5 pb-5 text-sm text-fg-muted">{% translate "No client rules yet." %}</p>{% endif %}
+      </section>
+    {% empty %}<div class="empty-state"><p class="font-medium">{% translate "No clients yet." %}</p></div>{% endfor %}
+  </div>
+{% endblock %}

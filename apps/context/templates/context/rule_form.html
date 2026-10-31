@@ -1,0 +1,7 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% if rule %}{% translate "Edit rule" %}{% else %}{% translate "Create rule" %}{% endif %} · {% translate "KeepWise" %}{% endblock %}
+{% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">{% if project %}<a href="{% url 'project_detail' project.client.slug project.slug %}">{{ project.name }}</a>{% else %}<a href="{% url 'rule_list' %}">{% translate "Rules" %}</a>{% endif %}{% include "panel/icons/chevron-right.svg" %}<span>{% if rule %}{% translate "Edit" %}{% else %}{% translate "New rule" %}{% endif %}</span></nav>{% endblock %}
+{% block page_title %}{% if rule %}{% translate "Edit rule" %}{% else %}{% translate "Create rule" %}{% endif %}{% endblock %}
+{% block page_description %}<p class="page-description">{% if project %}{{ project.full_slug }}{% elif client %}{{ client.name }}{% else %}{% translate "Company-wide" %}{% endif %}</p>{% endblock %}
+{% block content %}<form class="card max-w-3xl" method="post" novalidate>{% csrf_token %}<div class="card-body">{% include "panel/_form_fields.html" %}</div><div class="card-footer"><a class="btn btn-ghost" href="{% if rule %}{% url 'rule_detail' rule.pk %}{% elif project %}{% url 'project_detail' project.client.slug project.slug %}{% else %}{% url 'rule_list' %}{% endif %}">{% translate "Cancel" %}</a><button class="btn btn-primary" type="submit">{% if rule %}{% translate "Save changes" %}{% else %}{% translate "Create rule" %}{% endif %}</button></div></form>{% endblock %}

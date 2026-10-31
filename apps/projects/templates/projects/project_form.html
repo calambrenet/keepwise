@@ -26,6 +26,7 @@
           <p class="text-[0.8125rem] leading-relaxed text-fg-muted">{% translate "AI agents use it to ask for this project's context:" %}</p>
           <code class="block truncate text-[0.75rem] text-fg-muted">contexto_proyecto("<span data-identifier>{% if object %}{{ object.full_slug }}{% else %}{% translate "client" %}/{% translate "project" %}{% endif %}</span>")</code>
           <div class="alert bg-warning-soft text-warning">{% include "panel/icons/alert.svg" %}<p>{% translate "The slug cannot be changed after the project is created." %}</p></div>
+          {% if object %}<div class="alert bg-warning-soft text-warning">{% include "panel/icons/alert.svg" %}<p>{% translate "The client cannot be changed after the project is created." %}</p></div>{% endif %}
         </div>
       </section>
       <section class="card">

@@ -2,6 +2,7 @@ SECTION_PREFIXES = {
     "user_": "users",
     "team_": "teams",
     "client_": "clients",
+    "rule_": "rules",
     "project_": "projects",
 }
 

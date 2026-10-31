@@ -1,0 +1,7 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% if decision %}{% translate "Edit decision" %}{% else %}{% translate "Record decision" %}{% endif %} · {% translate "KeepWise" %}{% endblock %}
+{% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}"><a href="{% url 'project_detail' project.client.slug project.slug %}">{{ project.name }}</a>{% include "panel/icons/chevron-right.svg" %}<a href="{% url 'project_decisions' project.client.slug project.slug %}">{% translate "Decisions" %}</a>{% include "panel/icons/chevron-right.svg" %}<span>{% if decision %}{% translate "Edit" %}{% else %}{% translate "New" %}{% endif %}</span></nav>{% endblock %}
+{% block page_title %}{% if decision %}{% translate "Edit decision" %}{% else %}{% translate "Record decision" %}{% endif %}{% endblock %}
+{% block page_description %}<p class="page-description">{{ project.full_slug }}</p>{% endblock %}
+{% block content %}<form class="card max-w-3xl" method="post" novalidate>{% csrf_token %}<div class="card-body">{% include "panel/_form_fields.html" %}</div><div class="card-footer"><a class="btn btn-ghost" href="{% if decision %}{% url 'decision_detail' decision.pk %}{% else %}{% url 'project_decisions' project.client.slug project.slug %}{% endif %}">{% translate "Cancel" %}</a><button class="btn btn-primary" type="submit">{% if decision %}{% translate "Save changes" %}{% else %}{% translate "Record decision" %}{% endif %}</button></div></form>{% endblock %}

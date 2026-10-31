@@ -39,6 +39,7 @@ class ProjectForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["client"].empty_label = _("Select a client")
         if self.instance.pk:
+            self.fields["client"].disabled = True
             self.fields["slug"].disabled = True
 
 

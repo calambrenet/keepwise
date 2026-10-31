@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "apps.users",
     "apps.organization",
     "apps.projects",
+    "apps.context",
 ]
 
 AUTH_USER_MODEL = "users.User"

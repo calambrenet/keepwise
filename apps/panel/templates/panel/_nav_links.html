@@ -2,6 +2,7 @@
 <a class="nav-link" href="{% url 'home' %}"{% if nav_section == "home" %} aria-current="page"{% endif %}>{% include "panel/icons/home.svg" %}{% translate "Home" %}</a>
 <a class="nav-link" href="{% url 'project_list' %}"{% if nav_section == "projects" %} aria-current="page"{% endif %}>{% include "panel/icons/folder.svg" %}{% translate "Projects" %}</a>
 {% if user.is_admin %}
+  <a class="nav-link" href="{% url 'rule_list' %}"{% if nav_section == "rules" %} aria-current="page"{% endif %}>{% include "panel/icons/folder.svg" %}{% translate "Rules" %}</a>
   <a class="nav-link" href="{% url 'client_list' %}"{% if nav_section == "clients" %} aria-current="page"{% endif %}>{% include "panel/icons/building.svg" %}{% translate "Clients" %}</a>
   <a class="nav-link" href="{% url 'user_list' %}"{% if nav_section == "users" %} aria-current="page"{% endif %}>{% include "panel/icons/user.svg" %}{% translate "Users" %}</a>
   <a class="nav-link" href="{% url 'team_list' %}"{% if nav_section == "teams" %} aria-current="page"{% endif %}>{% include "panel/icons/users.svg" %}{% translate "Teams" %}</a>

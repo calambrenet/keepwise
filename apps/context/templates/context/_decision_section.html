@@ -1,0 +1,12 @@
+{% load i18n %}
+<section class="card">
+  <div class="card-header"><h2 class="card-title">{% translate heading %}<span class="badge badge-neutral ml-2">{{ decisions|length }}</span></h2></div>
+  {% if decisions %}<div class="divide-y divide-border">{% for decision in decisions %}
+    <article class="px-5 py-4">
+      <div class="flex flex-wrap items-center justify-between gap-2"><a class="font-medium text-fg hover:text-accent-text" href="{% url 'decision_detail' decision.pk %}">{{ decision.text|truncatewords:24 }}</a><span class="text-sm text-fg-muted">{{ decision.decided_on|date:"DATE_FORMAT" }}</span></div>
+      {% if decision.reason %}<p class="mt-1 text-sm text-fg-muted">{{ decision.reason|truncatewords:25 }}</p>{% endif %}
+      {% if decision.supersedes %}<p class="mt-2 text-xs text-fg-muted">{% translate "Replaces" %}: <a class="link" href="{% url 'decision_detail' decision.supersedes.pk %}">{{ decision.supersedes.text|truncatewords:10 }}</a></p>{% endif %}
+      {% if decision.replacements %}<p class="mt-2 text-xs text-fg-muted">{% translate "Replaced by" %}: {% for replacement in decision.replacements %}<a class="link" href="{% url 'decision_detail' replacement.pk %}">{{ replacement.text|truncatewords:10 }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    </article>
+  {% endfor %}</div>{% else %}<p class="px-5 pb-5 text-sm text-fg-muted">{% translate "No decisions in this section." %}</p>{% endif %}
+</section>
