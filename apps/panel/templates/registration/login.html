@@ -1,0 +1,15 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Sign in" %} · {% translate "KeepWise" %}{% endblock %}
+{% block content %}
+  <div class="mx-auto max-w-md rounded-lg border border-slate-200 bg-white p-6">
+    <h1 class="mb-6 text-2xl font-semibold">{% translate "Sign in" %}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% include "panel/_form_fields.html" %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="w-full rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" type="submit">{% translate "Sign in" %}</button>
+    </form>
+    <a class="mt-4 inline-block text-sm text-slate-700 underline" href="{% url 'password_reset' %}">{% translate "Forgot your password?" %}</a>
+  </div>
+{% endblock %}

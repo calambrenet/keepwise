@@ -14,6 +14,18 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    labels:
+      - dev.orbstack.domains=keepwise.local
+
+  tailwind:
+    build:
+      context: .
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE}
+        REQUIREMENTS: requirements-dev.txt
+    command: ["tailwindcss", "-i", "apps/panel/static_src/panel.css", "-o", "apps/panel/static/panel/css/panel.css", "--minify", "--watch=always"]
+    volumes:
+      - .:/app
 
   db:
     image: ${POSTGRES_IMAGE}

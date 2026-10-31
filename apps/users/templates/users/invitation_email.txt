@@ -1,0 +1,6 @@
+{% load i18n %}{% translate "You have been invited to KeepWise." %}
+
+{% translate "Set your password using this link:" %}
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+{% translate "If you were not expecting this invitation, you can ignore this email." %}

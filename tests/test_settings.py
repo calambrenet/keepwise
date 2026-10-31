@@ -1,3 +1,4 @@
+import os
 from runpy import run_path
 
 import pytest
@@ -16,6 +17,19 @@ def test_production_security_settings():
     assert production.SECURE_CONTENT_TYPE_NOSNIFF is True
     assert production.SECURE_PROXY_SSL_HEADER == ("HTTP_X_FORWARDED_PROTO", "https")
     assert "security.W021" in production.SILENCED_SYSTEM_CHECKS
+
+
+def test_production_email_settings():
+    options = production.MAILERS["default"]["OPTIONS"]
+
+    assert production.DEFAULT_FROM_EMAIL == os.environ["DEFAULT_FROM_EMAIL"]
+    assert options == {
+        "host": os.environ["EMAIL_HOST"],
+        "port": int(os.environ["EMAIL_PORT"]),
+        "username": os.environ.get("EMAIL_HOST_USER", ""),
+        "password": os.environ.get("EMAIL_HOST_PASSWORD", ""),
+        "use_tls": os.environ["EMAIL_USE_TLS"].lower() == "true",
+    }
 
 
 def test_missing_secret_key_fails(monkeypatch):

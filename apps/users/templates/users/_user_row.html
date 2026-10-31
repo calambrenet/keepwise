@@ -1,0 +1,18 @@
+{% load i18n %}
+<tr id="user-{{ user.pk }}">
+  <td class="px-4 py-3">{{ user.email }}</td>
+  <td class="px-4 py-3">{{ user.get_full_name }}</td>
+  <td class="px-4 py-3">{{ user.get_role_display }}</td>
+  <td class="px-4 py-3">{% if user.is_active %}{% translate "Active" %}{% else %}{% translate "Inactive" %}{% endif %}</td>
+  <td class="px-4 py-3">{{ user.last_login|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</td>
+  <td class="px-4 py-3">
+    <div class="flex flex-wrap gap-2">
+      <a class="text-slate-700 underline" href="{% url 'user_edit' user.pk %}">{% translate "Edit" %}</a>
+      <button class="text-slate-700 underline" type="button" hx-post="{% url 'user_toggle_active' user.pk %}" hx-target="#user-{{ user.pk }}" hx-swap="outerHTML">
+        {% if user.is_active %}{% translate "Deactivate" %}{% else %}{% translate "Activate" %}{% endif %}
+      </button>
+      <button class="text-slate-700 underline" type="button" hx-post="{% url 'user_resend_invitation' user.pk %}" hx-target="#user-{{ user.pk }}" hx-swap="outerHTML">{% translate "Resend invitation" %}</button>
+    </div>
+    {% if action_message %}<div class="mt-1 text-sm {% if action_error %}text-red-700{% else %}text-green-700{% endif %}">{{ action_message }}</div>{% endif %}
+  </td>
+</tr>

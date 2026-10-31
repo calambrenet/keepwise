@@ -15,15 +15,23 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
-from django.contrib import admin
+from django.contrib.auth import views as auth_views
+from django.contrib.auth.decorators import login_not_required
 from django.urls import include, path
-from django.utils.translation import gettext_lazy as _
+from django.views.i18n import set_language
 
-admin.site.site_header = _("KeepWise administration")
-admin.site.site_title = _("KeepWise administration")
-admin.site.index_title = _("KeepWise administration")
+from apps.panel.views import home
+from apps.users.forms import PasswordResetForm
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
-    path("i18n/", include("django.conf.urls.i18n")),
+    path("", home, name="home"),
+    path(
+        "accounts/password_reset/",
+        auth_views.PasswordResetView.as_view(form_class=PasswordResetForm),
+        name="password_reset",
+    ),
+    path("accounts/", include("django.contrib.auth.urls")),
+    path("i18n/setlang/", login_not_required(set_language), name="set_language"),
+    path("teams/", include("apps.users.team_urls")),
+    path("users/", include("apps.users.urls")),
 ]

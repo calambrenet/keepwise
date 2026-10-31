@@ -1,0 +1,10 @@
+{{ form.non_field_errors }}
+{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+{% for field in form.visible_fields %}
+  <div class="form-field mb-4">
+    {{ field.label_tag }}
+    {{ field }}
+    {% if field.help_text %}<div class="mt-1 text-sm text-slate-600" id="{{ field.id_for_label }}_helptext">{{ field.help_text }}</div>{% endif %}
+    {{ field.errors }}
+  </div>
+{% endfor %}

@@ -1,0 +1,104 @@
+from smtplib import SMTPException
+
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse_lazy
+from django.utils.decorators import method_decorator
+from django.utils.translation import gettext_lazy as _
+from django.views import View
+from django.views.generic import CreateView, ListView, UpdateView
+
+from apps.panel.mixins import AdminRequiredMixin
+from apps.users.forms import UserCreateForm, UserEditForm
+from apps.users.services import ensure_admin_remains, send_invitation
+
+User = get_user_model()
+
+
+class UserListView(AdminRequiredMixin, ListView):
+    model = User
+    template_name = "users/user_list.html"
+    context_object_name = "users"
+    queryset = User.objects.order_by("email")
+
+
+class UserCreateView(AdminRequiredMixin, CreateView):
+    model = User
+    form_class = UserCreateForm
+    template_name = "users/user_form.html"
+    success_url = reverse_lazy("user_list")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        try:
+            send_invitation(self.object, self.request)
+        except (OSError, SMTPException):
+            messages.error(
+                self.request,
+                _(
+                    "User created, but the invitation could not be sent. "
+                    "Resend it from the user list."
+                ),
+            )
+        else:
+            messages.success(self.request, _("User created and invitation sent."))
+        return response
+
+
+@method_decorator(transaction.atomic, name="dispatch")
+class UserUpdateView(AdminRequiredMixin, UpdateView):
+    model = User
+    form_class = UserEditForm
+    template_name = "users/user_form.html"
+    success_url = reverse_lazy("user_list")
+
+    def form_valid(self, form):
+        messages.success(self.request, _("User updated."))
+        return super().form_valid(form)
+
+
+@method_decorator(transaction.atomic, name="dispatch")
+class UserActiveUpdateView(AdminRequiredMixin, View):
+    def post(self, request, pk):
+        user = get_object_or_404(User, pk=pk)
+        user.is_active = not user.is_active
+        action_message = (
+            _("User deactivated.") if not user.is_active else _("User activated.")
+        )
+        try:
+            ensure_admin_remains(
+                user,
+                role=user.role,
+                is_active=user.is_active,
+            )
+        except ValidationError as error:
+            user.refresh_from_db()
+            return render(
+                request,
+                "users/_user_row.html",
+                {
+                    "user": user,
+                    "action_message": error.messages[0],
+                    "action_error": True,
+                },
+            )
+        user.save(update_fields=["is_active"])
+        return render(
+            request,
+            "users/_user_row.html",
+            {"user": user, "action_message": action_message},
+        )
+
+
+class UserResendInvitationView(AdminRequiredMixin, View):
+    def post(self, request, pk):
+        user = get_object_or_404(User, pk=pk)
+        send_invitation(user, request)
+        return render(
+            request,
+            "users/_user_row.html",
+            {"user": user, "action_message": _("Invitation sent.")},
+        )

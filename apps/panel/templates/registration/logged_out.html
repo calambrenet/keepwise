@@ -1,0 +1,7 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Signed out" %} · {% translate "KeepWise" %}{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold">{% translate "Signed out" %}</h1>
+  <a class="mt-4 inline-block text-slate-700 underline" href="{% url 'login' %}">{% translate "Sign in" %}</a>
+{% endblock %}
