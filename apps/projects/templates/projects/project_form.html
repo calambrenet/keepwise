@@ -1,0 +1,17 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% if object %}{% translate "Edit project" %}{% else %}{% translate "Create project" %}{% endif %} · {% translate "KeepWise" %}{% endblock %}
+{% block content %}
+  <div class="w-full rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
+    <h1 class="mb-6 text-2xl font-semibold">{% if object %}{% translate "Edit project" %}{% else %}{% translate "Create project" %}{% endif %}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% include "panel/_form_fields.html" %}
+      <div class="flex items-center gap-4">
+        <button class="rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" type="submit">{% if object %}{% translate "Save changes" %}{% else %}{% translate "Create project" %}{% endif %}</button>
+        <a class="text-slate-700 underline" href="{% url 'project_list' %}">{% translate "Cancel" %}</a>
+      </div>
+    </form>
+  </div>
+  {% if not object %}{% include "projects/_slug_prefill.html" %}{% endif %}
+{% endblock %}

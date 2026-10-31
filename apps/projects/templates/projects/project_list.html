@@ -1,0 +1,34 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Projects" %} · {% translate "KeepWise" %}{% endblock %}
+{% block content %}
+  <div class="mb-6 flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold">{% translate "Projects" %}</h1>
+    {% if user.is_admin %}<a class="rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" href="{% url 'project_create' %}">{% translate "Create project" %}</a>{% endif %}
+  </div>
+  {% regroup projects by client as client_groups %}
+  <div class="space-y-6">
+    {% for group in client_groups %}
+      <section class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <div class="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
+          <h2 class="text-lg font-semibold">{{ group.grouper.name }}</h2>
+          <code class="text-sm text-slate-600">{{ group.grouper.slug }}</code>
+          {% if not group.grouper.is_active %}<span class="text-sm text-red-700">{% translate "Inactive" %}</span>{% endif %}
+        </div>
+        <ul class="divide-y divide-slate-200">
+          {% for project in group.list %}
+            <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <div>
+                <a class="font-medium text-slate-700 underline" href="{% url 'project_detail' project.client.slug project.slug %}">{{ project.name }}</a>
+                <code class="ml-2 text-sm text-slate-600">{{ project.full_slug }}</code>
+              </div>
+              {% if not project.is_active %}<span class="text-sm text-red-700">{% translate "Inactive" %}</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% empty %}
+      <p class="rounded-lg border border-slate-200 bg-white p-6">{% translate "No projects to show." %}</p>
+    {% endfor %}
+  </div>
+{% endblock %}

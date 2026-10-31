@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @source "../templates";
 @source "../../users/templates";
+@source "../../projects/templates";
 
 @layer components {
   .form-field label {
@@ -8,8 +9,13 @@
   }
 
   .form-field input:not([type="checkbox"]):not([type="hidden"]),
-  .form-field select {
+  .form-field select,
+  .form-field textarea {
     @apply mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 focus:border-slate-500 focus:ring-2 focus:ring-slate-300 focus:outline-none;
+  }
+
+  .form-field textarea {
+    @apply min-h-32 resize-y;
   }
 
   .errorlist {

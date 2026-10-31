@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 10:34+0100\n"
+"POT-Creation-Date: 2026-10-31 11:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,7 +19,8 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
 "1 : 2;\n"
 
-#: apps/organization/models.py:6 apps/users/models.py:39
+#: apps/organization/models.py:6 apps/projects/models.py:7
+#: apps/projects/models.py:45 apps/users/models.py:39
 msgid "name"
 msgstr "nombre"
 
@@ -46,6 +47,11 @@ msgstr "Cambiar idioma"
 #: apps/panel/templates/registration/password_reset_confirm.html:3
 #: apps/panel/templates/registration/password_reset_done.html:3
 #: apps/panel/templates/registration/password_reset_form.html:3
+#: apps/projects/templates/projects/client_form.html:3
+#: apps/projects/templates/projects/client_list.html:3
+#: apps/projects/templates/projects/project_detail.html:3
+#: apps/projects/templates/projects/project_form.html:3
+#: apps/projects/templates/projects/project_list.html:3
 #: apps/users/templates/users/team_confirm_delete.html:3
 #: apps/users/templates/users/team_form.html:3
 #: apps/users/templates/users/team_list.html:3
@@ -64,23 +70,35 @@ msgstr "Navegación principal"
 msgid "Home"
 msgstr "Inicio"
 
-#: apps/panel/templates/panel/base.html:20
+#: apps/panel/templates/panel/base.html:19
+#: apps/projects/templates/projects/project_list.html:3
+#: apps/projects/templates/projects/project_list.html:6
+msgid "Projects"
+msgstr "Proyectos"
+
+#: apps/panel/templates/panel/base.html:21
+#: apps/projects/templates/projects/client_list.html:3
+#: apps/projects/templates/projects/client_list.html:6
+msgid "Clients"
+msgstr "Clientes"
+
+#: apps/panel/templates/panel/base.html:22
 #: apps/users/templates/users/user_list.html:3
 #: apps/users/templates/users/user_list.html:6
 msgid "Users"
 msgstr "Usuarios"
 
-#: apps/panel/templates/panel/base.html:21
+#: apps/panel/templates/panel/base.html:23
 #: apps/users/templates/users/team_list.html:3
 #: apps/users/templates/users/team_list.html:6
 msgid "Teams"
 msgstr "Equipos"
 
-#: apps/panel/templates/panel/base.html:23
+#: apps/panel/templates/panel/base.html:25
 msgid "Password"
 msgstr "Contraseña"
 
-#: apps/panel/templates/panel/base.html:28
+#: apps/panel/templates/panel/base.html:30
 msgid "Sign out"
 msgstr "Cerrar sesión"
 
@@ -185,6 +203,234 @@ msgstr "Enviar enlace de restablecimiento"
 msgid "KeepWise password reset"
 msgstr "Restablecimiento de contraseña de KeepWise"
 
+#: apps/projects/forms.py:71
+msgid "A repository with this remote already exists."
+msgstr "Ya existe un repositorio con este remoto."
+
+#: apps/projects/models.py:8 apps/projects/models.py:46
+msgid "slug"
+msgstr "slug"
+
+#: apps/projects/models.py:9 apps/projects/models.py:47
+msgid "description"
+msgstr "descripción"
+
+#: apps/projects/models.py:10 apps/projects/models.py:49
+msgid "active"
+msgstr "activo"
+
+#: apps/projects/models.py:13 apps/projects/models.py:43
+msgid "client"
+msgstr "cliente"
+
+#: apps/projects/models.py:14
+msgid "clients"
+msgstr "clientes"
+
+#: apps/projects/models.py:48
+msgid "stack"
+msgstr "stack"
+
+#: apps/projects/models.py:54 apps/projects/models.py:86
+#: apps/projects/models.py:138
+msgid "project"
+msgstr "proyecto"
+
+#: apps/projects/models.py:55
+msgid "projects"
+msgstr "proyectos"
+
+#: apps/projects/models.py:73 apps/projects/templates/projects/_members.html:20
+msgid "Lead"
+msgstr "Responsable"
+
+#: apps/projects/models.py:74 apps/projects/templates/projects/_members.html:21
+#: apps/users/models.py:13
+msgid "Member"
+msgstr "Miembro"
+
+#: apps/projects/models.py:80 apps/users/models.py:27
+msgid "user"
+msgstr "usuario"
+
+#: apps/projects/models.py:89 apps/users/models.py:18
+msgid "role"
+msgstr "rol"
+
+#: apps/projects/models.py:93
+msgid "membership"
+msgstr "membresía"
+
+#: apps/projects/models.py:94
+msgid "memberships"
+msgstr "membresías"
+
+#: apps/projects/models.py:140
+msgid "URL"
+msgstr "URL"
+
+#: apps/projects/models.py:143
+msgid "default branch"
+msgstr "rama principal"
+
+#: apps/projects/models.py:149
+msgid "repository"
+msgstr "repositorio"
+
+#: apps/projects/models.py:150
+msgid "repositories"
+msgstr "repositorios"
+
+#: apps/projects/templates/projects/_members.html:3
+#: apps/users/templates/users/team_list.html:12
+msgid "Members"
+msgstr "Miembros"
+
+#: apps/projects/templates/projects/_members.html:7
+msgid "User"
+msgstr "Usuario"
+
+#: apps/projects/templates/projects/_members.html:7
+#: apps/projects/templates/projects/_members.html:19
+msgid "Project role"
+msgstr "Rol en el proyecto"
+
+#: apps/projects/templates/projects/_members.html:7
+#: apps/projects/templates/projects/client_list.html:12
+#: apps/users/templates/users/team_list.html:12
+#: apps/users/templates/users/user_list.html:18
+msgid "Actions"
+msgstr "Acciones"
+
+#: apps/projects/templates/projects/_members.html:23
+msgid "Change role"
+msgstr "Cambiar rol"
+
+#: apps/projects/templates/projects/_members.html:26
+#: apps/projects/templates/projects/_repositories.html:10
+msgid "Remove"
+msgstr "Eliminar"
+
+#: apps/projects/templates/projects/_members.html:33
+msgid "No members yet."
+msgstr "Todavía no hay miembros."
+
+#: apps/projects/templates/projects/_members.html:45
+msgid "Add member"
+msgstr "Añadir miembro"
+
+#: apps/projects/templates/projects/_repositories.html:3
+msgid "Repositories"
+msgstr "Repositorios"
+
+#: apps/projects/templates/projects/_repositories.html:7
+msgid "Default branch"
+msgstr "Rama principal"
+
+#: apps/projects/templates/projects/_repositories.html:15
+msgid "No repositories yet."
+msgstr "Todavía no hay repositorios."
+
+#: apps/projects/templates/projects/_repositories.html:24
+msgid "Add repository"
+msgstr "Añadir repositorio"
+
+#: apps/projects/templates/projects/client_form.html:3
+#: apps/projects/templates/projects/client_form.html:6
+msgid "Edit client"
+msgstr "Editar cliente"
+
+#: apps/projects/templates/projects/client_form.html:3
+#: apps/projects/templates/projects/client_form.html:6
+#: apps/projects/templates/projects/client_form.html:11
+#: apps/projects/templates/projects/client_list.html:7
+msgid "Create client"
+msgstr "Crear cliente"
+
+#: apps/projects/templates/projects/client_form.html:11
+#: apps/projects/templates/projects/project_form.html:11
+#: apps/users/templates/users/team_form.html:11
+#: apps/users/templates/users/user_form.html:11
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+#: apps/projects/templates/projects/client_form.html:12
+#: apps/projects/templates/projects/project_form.html:12
+#: apps/users/templates/users/team_confirm_delete.html:12
+#: apps/users/templates/users/team_form.html:12
+#: apps/users/templates/users/user_form.html:12
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: apps/projects/templates/projects/client_list.html:12
+#: apps/users/templates/users/team_list.html:12
+#: apps/users/templates/users/user_list.html:14
+msgid "Name"
+msgstr "Nombre"
+
+#: apps/projects/templates/projects/client_list.html:12
+msgid "Slug"
+msgstr "Slug"
+
+#: apps/projects/templates/projects/client_list.html:12
+#: apps/projects/templates/projects/project_detail.html:15
+#: apps/users/templates/users/user_list.html:16
+msgid "Status"
+msgstr "Estado"
+
+#: apps/projects/templates/projects/client_list.html:19
+#: apps/projects/templates/projects/project_detail.html:15
+#: apps/users/templates/users/_user_row.html:6
+msgid "Active"
+msgstr "Activo"
+
+#: apps/projects/templates/projects/client_list.html:19
+#: apps/projects/templates/projects/project_detail.html:15
+#: apps/projects/templates/projects/project_list.html:16
+#: apps/projects/templates/projects/project_list.html:25
+#: apps/users/templates/users/_user_row.html:6
+msgid "Inactive"
+msgstr "Inactivo"
+
+#: apps/projects/templates/projects/client_list.html:20
+#: apps/users/templates/users/_user_row.html:10
+#: apps/users/templates/users/team_list.html:19
+msgid "Edit"
+msgstr "Editar"
+
+#: apps/projects/templates/projects/client_list.html:23
+msgid "No clients yet."
+msgstr "Todavía no hay clientes."
+
+#: apps/projects/templates/projects/project_detail.html:10
+#: apps/projects/templates/projects/project_form.html:3
+#: apps/projects/templates/projects/project_form.html:6
+msgid "Edit project"
+msgstr "Editar proyecto"
+
+#: apps/projects/templates/projects/project_detail.html:14
+msgid "Client"
+msgstr "Cliente"
+
+#: apps/projects/templates/projects/project_detail.html:16
+msgid "Description"
+msgstr "Descripción"
+
+#: apps/projects/templates/projects/project_detail.html:17
+msgid "Stack"
+msgstr "Stack"
+
+#: apps/projects/templates/projects/project_form.html:3
+#: apps/projects/templates/projects/project_form.html:6
+#: apps/projects/templates/projects/project_form.html:11
+#: apps/projects/templates/projects/project_list.html:7
+msgid "Create project"
+msgstr "Crear proyecto"
+
+#: apps/projects/templates/projects/project_list.html:31
+msgid "No projects to show."
+msgstr "No hay proyectos para mostrar."
+
 #: apps/users/forms.py:26
 msgid "A user with this email address already exists."
 msgstr "Ya existe un usuario con esta dirección de correo electrónico."
@@ -205,21 +451,9 @@ msgstr "El superusuario debe tener is_superuser=True."
 msgid "Administrator"
 msgstr "Administrador"
 
-#: apps/users/models.py:13
-msgid "Member"
-msgstr "Miembro"
-
 #: apps/users/models.py:16
 msgid "email address"
 msgstr "dirección de correo electrónico"
-
-#: apps/users/models.py:18
-msgid "role"
-msgstr "rol"
-
-#: apps/users/models.py:27
-msgid "user"
-msgstr "usuario"
 
 #: apps/users/models.py:28
 msgid "users"
@@ -240,19 +474,6 @@ msgstr "equipos"
 #: apps/users/services.py:39
 msgid "At least one active administrator is required."
 msgstr "Debe haber al menos un administrador activo."
-
-#: apps/users/templates/users/_user_row.html:6
-msgid "Active"
-msgstr "Activo"
-
-#: apps/users/templates/users/_user_row.html:6
-msgid "Inactive"
-msgstr "Inactivo"
-
-#: apps/users/templates/users/_user_row.html:10
-#: apps/users/templates/users/team_list.html:19
-msgid "Edit"
-msgstr "Editar"
 
 #: apps/users/templates/users/_user_row.html:12
 msgid "Deactivate"
@@ -294,12 +515,6 @@ msgid ""
 "Are you sure you want to delete %(name)s? Its users will not be deleted."
 msgstr "¿Seguro que quieres eliminar %(name)s? No se eliminarán sus usuarios."
 
-#: apps/users/templates/users/team_confirm_delete.html:12
-#: apps/users/templates/users/team_form.html:12
-#: apps/users/templates/users/user_form.html:12
-msgid "Cancel"
-msgstr "Cancelar"
-
 #: apps/users/templates/users/team_form.html:3
 #: apps/users/templates/users/team_form.html:6
 msgid "Edit team"
@@ -311,25 +526,6 @@ msgstr "Editar equipo"
 #: apps/users/templates/users/team_list.html:7
 msgid "Create team"
 msgstr "Crear equipo"
-
-#: apps/users/templates/users/team_form.html:11
-#: apps/users/templates/users/user_form.html:11
-msgid "Save changes"
-msgstr "Guardar cambios"
-
-#: apps/users/templates/users/team_list.html:12
-#: apps/users/templates/users/user_list.html:14
-msgid "Name"
-msgstr "Nombre"
-
-#: apps/users/templates/users/team_list.html:12
-msgid "Members"
-msgstr "Miembros"
-
-#: apps/users/templates/users/team_list.html:12
-#: apps/users/templates/users/user_list.html:18
-msgid "Actions"
-msgstr "Acciones"
 
 #: apps/users/templates/users/team_list.html:19
 msgid "Delete"
@@ -354,10 +550,6 @@ msgstr "Correo electrónico"
 #: apps/users/templates/users/user_list.html:15
 msgid "Role"
 msgstr "Rol"
-
-#: apps/users/templates/users/user_list.html:16
-msgid "Status"
-msgstr "Estado"
 
 #: apps/users/templates/users/user_list.html:17
 msgid "Last login"
@@ -391,10 +583,10 @@ msgstr "Usuario activado."
 msgid "Invitation sent."
 msgstr "Invitación enviada."
 
-#: keepwise/settings/base.py:90
+#: keepwise/settings/base.py:91
 msgid "Spanish"
 msgstr "español"
 
-#: keepwise/settings/base.py:90
+#: keepwise/settings/base.py:91
 msgid "English"
 msgstr "inglés"

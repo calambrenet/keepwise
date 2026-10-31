@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "apps.panel",
     "apps.users",
     "apps.organization",
+    "apps.projects",
 ]
 
 AUTH_USER_MODEL = "users.User"

@@ -1,0 +1,27 @@
+{% load i18n %}
+<section id="project-repositories" class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+  <div class="border-b border-slate-200 px-4 py-3"><h2 class="text-lg font-semibold">{% translate "Repositories" %}</h2></div>
+  <ul class="divide-y divide-slate-200">
+    {% for repository in repositories %}
+      <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div><code class="text-sm">{{ repository.url }}</code><div class="text-sm text-slate-600">{% translate "Default branch" %}: {{ repository.default_branch }}</div></div>
+        {% if user.is_admin %}
+          <form method="post" hx-post="{% url 'project_repository_remove' project.client.slug project.slug repository.pk %}" hx-target="#project-repositories" hx-swap="outerHTML">
+            {% csrf_token %}<button class="text-slate-700 underline" type="submit">{% translate "Remove" %}</button>
+          </form>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="px-4 py-3 text-sm">{% translate "No repositories yet." %}</li>
+    {% endfor %}
+  </ul>
+  {% if user.is_admin %}
+    <form class="border-t border-slate-200 p-4" method="post" hx-post="{% url 'project_repository_add' project.client.slug project.slug %}" hx-target="#project-repositories" hx-swap="outerHTML">
+      {% csrf_token %}
+      {{ repository_form.non_field_errors }}
+      <div class="form-field mb-4">{{ repository_form.url.label_tag }}{{ repository_form.url }}{{ repository_form.url.errors }}</div>
+      <div class="form-field mb-4">{{ repository_form.default_branch.label_tag }}{{ repository_form.default_branch }}{{ repository_form.default_branch.errors }}</div>
+      <button class="rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" type="submit">{% translate "Add repository" %}</button>
+    </form>
+  {% endif %}
+</section>

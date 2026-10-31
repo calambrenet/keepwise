@@ -1,0 +1,28 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Clients" %} · {% translate "KeepWise" %}{% endblock %}
+{% block content %}
+  <div class="mb-6 flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold">{% translate "Clients" %}</h1>
+    <a class="rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-700" href="{% url 'client_create' %}">{% translate "Create client" %}</a>
+  </div>
+  <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-slate-200 bg-slate-50">
+        <tr><th class="px-4 py-3 font-medium">{% translate "Name" %}</th><th class="px-4 py-3 font-medium">{% translate "Slug" %}</th><th class="px-4 py-3 font-medium">{% translate "Status" %}</th><th class="px-4 py-3 font-medium">{% translate "Actions" %}</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200">
+        {% for client in clients %}
+          <tr>
+            <td class="px-4 py-3">{{ client.name }}</td>
+            <td class="px-4 py-3"><code>{{ client.slug }}</code></td>
+            <td class="px-4 py-3">{% if client.is_active %}{% translate "Active" %}{% else %}{% translate "Inactive" %}{% endif %}</td>
+            <td class="px-4 py-3"><a class="text-slate-700 underline" href="{% url 'client_edit' client.slug %}">{% translate "Edit" %}</a></td>
+          </tr>
+        {% empty %}
+          <tr><td class="px-4 py-3" colspan="4">{% translate "No clients yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

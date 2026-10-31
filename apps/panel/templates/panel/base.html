@@ -10,13 +10,15 @@
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <header class="border-b border-slate-200 bg-white">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <div class="mx-auto flex w-full flex-wrap items-center justify-between gap-4 px-4 py-4">
       <a class="text-xl font-semibold" href="{% if user.is_authenticated %}/{% else %}{% url 'login' %}{% endif %}">{% translate "KeepWise" %}</a>
       <div class="flex flex-wrap items-center gap-4">
         {% if user.is_authenticated %}
           <nav class="flex items-center gap-4" aria-label="{% translate 'Main navigation' %}">
             <a class="hover:underline" href="/">{% translate "Home" %}</a>
+            <a class="hover:underline" href="{% url 'project_list' %}">{% translate "Projects" %}</a>
             {% if user.is_admin %}
+              <a class="hover:underline" href="{% url 'client_list' %}">{% translate "Clients" %}</a>
               <a class="hover:underline" href="{% url 'user_list' %}">{% translate "Users" %}</a>
               <a class="hover:underline" href="{% url 'team_list' %}">{% translate "Teams" %}</a>
             {% endif %}
@@ -32,7 +34,7 @@
       </div>
     </div>
   </header>
-  <main class="mx-auto max-w-6xl px-4 py-8">
+  <main class="mx-auto w-full px-4 py-8">
     {% if messages %}
       <ul class="mb-6 space-y-2" aria-live="polite">
         {% for message in messages %}

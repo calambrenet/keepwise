@@ -1,0 +1,17 @@
+<script>
+  (() => {
+    const name = document.getElementById("id_name");
+    const slug = document.getElementById("id_slug");
+    let edited = slug.value !== "";
+    slug.addEventListener("input", () => { edited = slug.value !== ""; });
+    name.addEventListener("input", () => {
+      if (edited) return;
+      slug.value = name.value
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+    });
+  })();
+</script>
