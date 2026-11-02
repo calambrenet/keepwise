@@ -10,3 +10,6 @@
 {% endif %}{% can "teams.manage" as can_manage_teams %}{% if can_manage_teams %}
   <a class="nav-link" href="{% url 'team_list' %}"{% if nav_section == "teams" %} aria-current="page"{% endif %}>{% include "panel/icons/users.svg" %}{% translate "Teams" %}</a>
 {% endif %}
+{% can "tokens.manage_all" as can_manage_all_tokens %}{% if can_manage_all_tokens %}
+  <a class="nav-link" href="{% url 'token_admin_list' %}"{% if nav_section == "tokens" %} aria-current="page"{% endif %}>{% include "panel/icons/key.svg" %}{% translate "API tokens" %}</a>
+{% endif %}

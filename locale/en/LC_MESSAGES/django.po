@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 17:54+0100\n"
+"POT-Creation-Date: 2026-11-02 10:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,6 +33,7 @@ msgstr ""
 #: apps/context/models.py:32
 #: apps/projects/templates/projects/client_list.html:32
 #: apps/projects/templates/projects/project_detail.html:9
+#: apps/tokens/models.py:13 apps/tokens/templates/tokens/token_list.html:11
 #: apps/users/templates/users/_user_row.html:14
 #: apps/users/templates/users/user_form.html:28
 msgid "Active"
@@ -43,7 +44,7 @@ msgid "Archived"
 msgstr ""
 
 #: apps/context/models.py:41 apps/projects/models.py:13
-#: apps/projects/models.py:43
+#: apps/projects/models.py:37
 #: apps/projects/templates/projects/project_form.html:25
 #: apps/projects/templates/projects/project_form.html:27
 #: apps/projects/templates/projects/project_form.html:65
@@ -51,8 +52,8 @@ msgid "client"
 msgstr ""
 
 #: apps/context/models.py:49 apps/context/models.py:131
-#: apps/projects/models.py:54 apps/projects/models.py:86
-#: apps/projects/models.py:138
+#: apps/projects/models.py:48 apps/projects/models.py:80
+#: apps/projects/models.py:132
 #: apps/projects/templates/projects/project_form.html:25
 #: apps/projects/templates/projects/project_form.html:27
 #: apps/projects/templates/projects/project_form.html:65
@@ -85,7 +86,7 @@ msgid "version"
 msgstr ""
 
 #: apps/context/models.py:65 apps/context/models.py:102
-#: apps/context/models.py:157
+#: apps/context/models.py:157 apps/tokens/models.py:27
 msgid "created at"
 msgstr ""
 
@@ -270,6 +271,10 @@ msgstr ""
 #: apps/projects/templates/projects/project_detail.html:3
 #: apps/projects/templates/projects/project_form.html:3
 #: apps/projects/templates/projects/project_list.html:3
+#: apps/tokens/templates/tokens/token_created.html:3
+#: apps/tokens/templates/tokens/token_form.html:3
+#: apps/tokens/templates/tokens/token_list.html:3
+#: apps/tokens/templates/tokens/token_revoke_confirm.html:3
 #: apps/users/templates/users/team_confirm_delete.html:3
 #: apps/users/templates/users/team_form.html:3
 #: apps/users/templates/users/team_list.html:3
@@ -287,6 +292,10 @@ msgstr ""
 #: apps/projects/templates/projects/client_form.html:4
 #: apps/projects/templates/projects/project_detail.html:4
 #: apps/projects/templates/projects/project_form.html:5
+#: apps/tokens/templates/tokens/token_created.html:4
+#: apps/tokens/templates/tokens/token_form.html:4
+#: apps/tokens/templates/tokens/token_list.html:4
+#: apps/tokens/templates/tokens/token_revoke_confirm.html:4
 #: apps/users/templates/users/team_confirm_delete.html:4
 #: apps/users/templates/users/team_form.html:4
 #: apps/users/templates/users/user_form.html:4
@@ -325,6 +334,7 @@ msgstr ""
 #: apps/context/templates/context/decision_detail.html:11
 #: apps/context/templates/context/rule_detail.html:13
 #: apps/projects/templates/projects/client_list.html:16
+#: apps/tokens/templates/tokens/token_list.html:16
 #: apps/users/templates/users/team_list.html:15
 #: apps/users/templates/users/user_list.html:16
 msgid "Actions"
@@ -362,6 +372,8 @@ msgstr ""
 #: apps/panel/templates/registration/password_change_form.html:11
 #: apps/projects/templates/projects/client_form.html:11
 #: apps/projects/templates/projects/project_form.html:17
+#: apps/tokens/templates/tokens/token_form.html:9
+#: apps/tokens/templates/tokens/token_revoke_confirm.html:8
 #: apps/users/templates/users/team_confirm_delete.html:14
 #: apps/users/templates/users/team_form.html:11
 #: apps/users/templates/users/user_form.html:12
@@ -415,6 +427,7 @@ msgid "Raw Markdown context"
 msgstr ""
 
 #: apps/context/templates/context/project_context_preview.html:15
+#: apps/tokens/templates/tokens/token_created.html:20
 msgid "Copied to clipboard."
 msgstr ""
 
@@ -494,40 +507,46 @@ msgstr ""
 msgid "No clients yet."
 msgstr ""
 
-#: apps/context/views.py:80 apps/context/views.py:102
+#: apps/context/views.py:26
+msgid ""
+"This action is no longer possible: the item has changed. Review its current "
+"state."
+msgstr ""
+
+#: apps/context/views.py:81 apps/context/views.py:102
 msgid "Rule created."
 msgstr ""
 
-#: apps/context/views.py:137
+#: apps/context/views.py:131
 msgid "Rule updated."
 msgstr ""
 
-#: apps/context/views.py:148
+#: apps/context/views.py:146
 msgid "Rule approved."
 msgstr ""
 
-#: apps/context/views.py:148
+#: apps/context/views.py:146
 msgid "Rule archived."
 msgstr ""
 
-#: apps/context/views.py:205
+#: apps/context/views.py:203
 msgid "Decision recorded."
 msgstr ""
 
-#: apps/context/views.py:246
+#: apps/context/views.py:236
 msgid "Decision updated."
 msgstr ""
 
-#: apps/context/views.py:261
+#: apps/context/views.py:252
 msgid "Decision approved."
 msgstr ""
 
-#: apps/context/views.py:264
+#: apps/context/views.py:255
 msgid "Decision rejected."
 msgstr ""
 
 #: apps/organization/models.py:6 apps/projects/models.py:7
-#: apps/projects/models.py:45 apps/users/models.py:39
+#: apps/projects/models.py:39 apps/tokens/models.py:23 apps/users/models.py:39
 msgid "name"
 msgstr ""
 
@@ -537,36 +556,48 @@ msgstr ""
 
 #: apps/panel/templates/panel/_language_options.html:4
 #: apps/panel/templates/panel/auth_base.html:13
-#: apps/panel/templates/panel/base.html:41
+#: apps/panel/templates/panel/base.html:42
 msgid "Language"
 msgstr ""
 
 #: apps/panel/templates/panel/_nav_links.html:2
 #: apps/panel/templates/panel/home.html:3
+#: apps/tokens/templates/tokens/token_list.html:4
 msgid "Home"
 msgstr ""
 
-#: apps/panel/templates/panel/_nav_links.html:6
+#: apps/panel/templates/panel/_nav_links.html:7
 #: apps/projects/templates/projects/client_form.html:4
 #: apps/projects/templates/projects/client_list.html:3
 #: apps/projects/templates/projects/client_list.html:4
 msgid "Clients"
 msgstr ""
 
-#: apps/panel/templates/panel/_nav_links.html:7
+#: apps/panel/templates/panel/_nav_links.html:9
 #: apps/users/templates/users/user_form.html:4
 #: apps/users/templates/users/user_list.html:3
 #: apps/users/templates/users/user_list.html:4
 msgid "Users"
 msgstr ""
 
-#: apps/panel/templates/panel/_nav_links.html:8 apps/panel/views.py:34
+#: apps/panel/templates/panel/_nav_links.html:11 apps/panel/views.py:35
 #: apps/users/templates/users/team_confirm_delete.html:4
 #: apps/users/templates/users/team_form.html:4
 #: apps/users/templates/users/team_list.html:3
 #: apps/users/templates/users/team_list.html:4
 #: apps/users/templates/users/user_form.html:49
 msgid "Teams"
+msgstr ""
+
+#: apps/panel/templates/panel/_nav_links.html:14
+#: apps/panel/templates/panel/base.html:40
+#: apps/tokens/templates/tokens/token_created.html:4
+#: apps/tokens/templates/tokens/token_form.html:4
+#: apps/tokens/templates/tokens/token_list.html:3
+#: apps/tokens/templates/tokens/token_list.html:4
+#: apps/tokens/templates/tokens/token_list.html:5
+#: apps/tokens/templates/tokens/token_revoke_confirm.html:4
+msgid "API tokens"
 msgstr ""
 
 #: apps/panel/templates/panel/_theme_menu.html:3
@@ -596,7 +627,7 @@ msgid "Your company's memory, available to any AI."
 msgstr ""
 
 #: apps/panel/templates/panel/base.html:22
-#: apps/panel/templates/panel/base.html:52
+#: apps/panel/templates/panel/base.html:53
 msgid "Main navigation"
 msgstr ""
 
@@ -611,11 +642,11 @@ msgstr ""
 msgid "Change password"
 msgstr ""
 
-#: apps/panel/templates/panel/base.html:46
+#: apps/panel/templates/panel/base.html:47
 msgid "Sign out"
 msgstr ""
 
-#: apps/panel/templates/panel/base.html:51
+#: apps/panel/templates/panel/base.html:52
 msgid "Open navigation"
 msgstr ""
 
@@ -636,25 +667,25 @@ msgstr ""
 msgid "Invite user"
 msgstr ""
 
-#: apps/panel/templates/panel/home.html:9
+#: apps/panel/templates/panel/home.html:10
 #: apps/projects/templates/projects/project_form.html:3
 #: apps/projects/templates/projects/project_form.html:10
 #: apps/projects/templates/projects/project_form.html:18
 #: apps/projects/templates/projects/project_list.html:6
-#: apps/projects/templates/projects/project_list.html:42
+#: apps/projects/templates/projects/project_list.html:43
 msgid "Create project"
 msgstr ""
 
-#: apps/panel/templates/panel/home.html:28
+#: apps/panel/templates/panel/home.html:29
 msgid "Your projects"
 msgstr ""
 
-#: apps/panel/templates/panel/home.html:50
+#: apps/panel/templates/panel/home.html:51
 msgid "You are not a member of any project yet."
 msgstr ""
 
-#: apps/panel/templates/panel/home.html:51
-#: apps/projects/templates/projects/project_list.html:44
+#: apps/panel/templates/panel/home.html:52
+#: apps/projects/templates/projects/project_list.html:45
 msgid "An administrator can add you to the projects you work on."
 msgstr ""
 
@@ -771,15 +802,15 @@ msgstr ""
 msgid "KeepWise password reset"
 msgstr ""
 
-#: apps/panel/views.py:16
+#: apps/panel/views.py:17
 msgid "Active projects"
 msgstr ""
 
-#: apps/panel/views.py:22
+#: apps/panel/views.py:23
 msgid "Active clients"
 msgstr ""
 
-#: apps/panel/views.py:28
+#: apps/panel/views.py:29
 msgid "Active users"
 msgstr ""
 
@@ -795,15 +826,15 @@ msgstr ""
 msgid "A repository with this remote already exists."
 msgstr ""
 
-#: apps/projects/models.py:8 apps/projects/models.py:46
+#: apps/projects/models.py:8 apps/projects/models.py:40
 msgid "slug"
 msgstr ""
 
-#: apps/projects/models.py:9 apps/projects/models.py:47
+#: apps/projects/models.py:9 apps/projects/models.py:41
 msgid "description"
 msgstr ""
 
-#: apps/projects/models.py:10 apps/projects/models.py:49
+#: apps/projects/models.py:10 apps/projects/models.py:43
 msgid "active"
 msgstr ""
 
@@ -811,52 +842,52 @@ msgstr ""
 msgid "clients"
 msgstr ""
 
-#: apps/projects/models.py:48
+#: apps/projects/models.py:42
 msgid "stack"
 msgstr ""
 
-#: apps/projects/models.py:55
+#: apps/projects/models.py:49
 msgid "projects"
 msgstr ""
 
-#: apps/projects/models.py:73 apps/projects/templates/projects/_members.html:20
+#: apps/projects/models.py:67 apps/projects/templates/projects/_members.html:20
 msgid "Lead"
 msgstr ""
 
-#: apps/projects/models.py:74 apps/projects/templates/projects/_members.html:21
+#: apps/projects/models.py:68 apps/projects/templates/projects/_members.html:21
 #: apps/users/models.py:13 apps/users/templates/users/user_form.html:74
 msgid "Member"
 msgstr ""
 
-#: apps/projects/models.py:80 apps/users/models.py:27
+#: apps/projects/models.py:74 apps/tokens/models.py:21 apps/users/models.py:27
 msgid "user"
 msgstr ""
 
-#: apps/projects/models.py:89 apps/users/models.py:18
+#: apps/projects/models.py:83 apps/users/models.py:18
 msgid "role"
 msgstr ""
 
-#: apps/projects/models.py:93
+#: apps/projects/models.py:87
 msgid "membership"
 msgstr ""
 
-#: apps/projects/models.py:94
+#: apps/projects/models.py:88
 msgid "memberships"
 msgstr ""
 
-#: apps/projects/models.py:140
+#: apps/projects/models.py:134
 msgid "URL"
 msgstr ""
 
-#: apps/projects/models.py:143
+#: apps/projects/models.py:137
 msgid "default branch"
 msgstr ""
 
-#: apps/projects/models.py:149
+#: apps/projects/models.py:143
 msgid "repository"
 msgstr ""
 
-#: apps/projects/models.py:150
+#: apps/projects/models.py:144
 msgid "repositories"
 msgstr ""
 
@@ -922,7 +953,8 @@ msgstr ""
 msgid "Companies you work for. Each client groups its projects."
 msgstr ""
 
-#: apps/projects/templates/projects/client_list.html:13
+#: apps/projects/templates/projects/client_list.html:13 apps/tokens/forms.py:9
+#: apps/tokens/templates/tokens/token_list.html:16
 #: apps/users/templates/users/team_list.html:13
 msgid "Name"
 msgstr ""
@@ -932,6 +964,8 @@ msgid "Slug"
 msgstr ""
 
 #: apps/projects/templates/projects/client_list.html:15
+#: apps/tokens/templates/tokens/token_list.html:11
+#: apps/tokens/templates/tokens/token_list.html:16
 #: apps/users/templates/users/user_form.html:28
 #: apps/users/templates/users/user_list.html:14
 msgid "Status"
@@ -1029,8 +1063,213 @@ msgstr ""
 msgid "No projects to show."
 msgstr ""
 
-#: apps/projects/templates/projects/project_list.html:41
+#: apps/projects/templates/projects/project_list.html:42
 msgid "Create a project and add the people who work on it."
+msgstr ""
+
+#: apps/tokens/forms.py:13 apps/tokens/templates/tokens/token_list.html:16
+msgid "Scope"
+msgstr ""
+
+#: apps/tokens/forms.py:17
+#, python-format
+msgid "%(days)s days"
+msgstr ""
+
+#: apps/tokens/forms.py:20
+msgid "Expires after"
+msgstr ""
+
+#: apps/tokens/models.py:9
+msgid "Read"
+msgstr ""
+
+#: apps/tokens/models.py:10
+msgid "Read and write"
+msgstr ""
+
+#: apps/tokens/models.py:14 apps/tokens/templates/tokens/token_list.html:11
+msgid "Expired"
+msgstr ""
+
+#: apps/tokens/models.py:15 apps/tokens/templates/tokens/token_list.html:11
+msgid "Revoked"
+msgstr ""
+
+#: apps/tokens/models.py:24
+msgid "scope"
+msgstr ""
+
+#: apps/tokens/models.py:25
+msgid "prefix"
+msgstr ""
+
+#: apps/tokens/models.py:26
+msgid "token hash"
+msgstr ""
+
+#: apps/tokens/models.py:28
+msgid "expires at"
+msgstr ""
+
+#: apps/tokens/models.py:29
+msgid "last used at"
+msgstr ""
+
+#: apps/tokens/models.py:30
+msgid "revoked at"
+msgstr ""
+
+#: apps/tokens/models.py:37
+msgid "revoked by"
+msgstr ""
+
+#: apps/tokens/models.py:42
+msgid "personal access token"
+msgstr ""
+
+#: apps/tokens/models.py:43
+msgid "personal access tokens"
+msgstr ""
+
+#: apps/tokens/services.py:16
+msgid "Select a valid token scope."
+msgstr ""
+
+#: apps/tokens/services.py:18
+msgid "Select a valid token expiry."
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_created.html:3
+#: apps/tokens/templates/tokens/token_created.html:4
+#: apps/tokens/templates/tokens/token_created.html:5
+msgid "Token created"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_created.html:6
+msgid "Copy this token now. For security, it cannot be displayed again."
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_created.html:10
+msgid "This is the only time the complete token will be shown."
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_created.html:11
+msgid "API token"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_created.html:11
+msgid "Copy token"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_created.html:12
+msgid "Claude Code / opencode configuration example"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_created.html:12
+msgid "Configuration example"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_created.html:13
+msgid "Done"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_created.html:15
+#: apps/tokens/templates/tokens/token_list.html:16
+msgid "Expires"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_form.html:3
+#: apps/tokens/templates/tokens/token_form.html:5
+msgid "Create API token"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_form.html:4
+#: apps/tokens/templates/tokens/token_form.html:9
+#: apps/tokens/templates/tokens/token_list.html:7
+#: apps/tokens/templates/tokens/token_list.html:22
+msgid "Create token"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_form.html:6
+msgid "Choose a name, scope and expiry for this integration."
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_form.html:10
+msgid "Keep your token safe"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_form.html:10
+msgid ""
+"The complete token is shown only once after creation. You will not be able "
+"to retrieve it later."
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_list.html:3
+#: apps/tokens/templates/tokens/token_list.html:4
+#: apps/tokens/templates/tokens/token_list.html:5
+#: apps/tokens/templates/tokens/token_revoke_confirm.html:4
+msgid "All API tokens"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_list.html:6
+msgid "Manage tokens for every account. Token values are never shown here."
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_list.html:6
+msgid "Manage the tokens used by your integrations."
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_list.html:11
+msgid "All statuses"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_list.html:12
+msgid "Filter"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_list.html:16
+#: apps/users/templates/users/user_list.html:12
+msgid "User"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_list.html:16
+msgid "Token"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_list.html:16
+msgid "Last used"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_list.html:18
+msgid "Never"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_list.html:18
+msgid "Revoke"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_list.html:22
+msgid "No API tokens yet."
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_revoke_confirm.html:3
+#: apps/tokens/templates/tokens/token_revoke_confirm.html:5
+msgid "Revoke API token"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_revoke_confirm.html:4
+#: apps/tokens/templates/tokens/token_revoke_confirm.html:8
+msgid "Revoke token"
+msgstr ""
+
+#: apps/tokens/templates/tokens/token_revoke_confirm.html:6
+msgid ""
+"This action is permanent. Any integration using this token will stop working."
+msgstr ""
+
+#: apps/tokens/views.py:102
+msgid "Token revoked."
 msgstr ""
 
 #: apps/users/forms.py:26
@@ -1226,44 +1465,40 @@ msgid ""
 "them."
 msgstr ""
 
-#: apps/users/templates/users/user_list.html:12
-msgid "User"
-msgstr ""
-
 #: apps/users/templates/users/user_list.html:13
 msgid "Role"
 msgstr ""
 
-#: apps/users/views.py:49
+#: apps/users/views.py:51
 msgid ""
 "User created, but the invitation could not be sent. Resend it from the user "
 "list."
 msgstr ""
 
-#: apps/users/views.py:54
+#: apps/users/views.py:56
 msgid "User created and invitation sent."
 msgstr ""
 
-#: apps/users/views.py:75
+#: apps/users/views.py:78
 msgid "User updated."
 msgstr ""
 
-#: apps/users/views.py:85
+#: apps/users/views.py:90
 msgid "User deactivated."
 msgstr ""
 
-#: apps/users/views.py:85
+#: apps/users/views.py:90
 msgid "User activated."
 msgstr ""
 
-#: apps/users/views.py:119
+#: apps/users/views.py:126
 msgid "Invitation sent."
 msgstr ""
 
-#: keepwise/settings/base.py:96
+#: keepwise/settings/base.py:98
 msgid "Spanish"
 msgstr ""
 
-#: keepwise/settings/base.py:96
+#: keepwise/settings/base.py:98
 msgid "English"
 msgstr ""

@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static access %}
 {% get_current_language as LANGUAGE_CODE %}
 <!doctype html>
 <html lang="{{ LANGUAGE_CODE }}" data-theme="light">
@@ -36,7 +36,8 @@
                 <span class="badge {% if user.is_admin %}badge-accent{% else %}badge-neutral{% endif %} mt-2">{{ user.get_role_display }}</span>
               </div>
               <div class="menu-separator"></div>
-              <a class="menu-item" href="{% url 'password_change' %}" role="menuitem">{% include "panel/icons/key.svg" %}{% translate "Change password" %}</a>
+                <a class="menu-item" href="{% url 'password_change' %}" role="menuitem">{% include "panel/icons/key.svg" %}{% translate "Change password" %}</a>
+                {% can "tokens.manage_own" as can_manage_own_tokens %}{% if can_manage_own_tokens %}<a class="menu-item" href="{% url 'token_list' %}" role="menuitem">{% include "panel/icons/key.svg" %}{% translate "API tokens" %}</a>{% endif %}
               <div class="menu-separator"></div>
               <p class="menu-label">{% translate "Language" %}</p>
               {% include "panel/_language_options.html" %}

@@ -194,3 +194,58 @@ def test_supersession_requires_approved_decision_from_same_project(
     replacement.refresh_from_db()
     assert old.status == Decision.Status.APPROVED
     assert replacement.status == Decision.Status.PROPOSED
+
+
+def test_auto_approved_replacement_retires_superseded_decision(
+    lead, project, lead_membership
+):
+    old = create_decision(user=lead, project=project, text="Old")
+
+    replacement = create_decision(
+        user=lead, project=project, text="Replacement", supersedes=old
+    )
+
+    old.refresh_from_db()
+    assert replacement.status == Decision.Status.APPROVED
+    assert old.status == Decision.Status.SUPERSEDED
+
+
+def test_proposed_replacement_keeps_superseded_decision_in_force(
+    lead, member, project, lead_membership
+):
+    Membership.objects.create(user=member, project=project)
+    old = create_decision(user=lead, project=project, text="Old")
+
+    create_decision(user=member, project=project, text="Proposal", supersedes=old)
+
+    old.refresh_from_db()
+    assert old.status == Decision.Status.APPROVED
+
+
+def test_approval_keeps_decision_date(lead, member, project, lead_membership):
+    from datetime import date
+
+    Membership.objects.create(user=member, project=project)
+    proposal = create_decision(
+        user=member, project=project, text="Proposal", decided_on=date(2026, 9, 12)
+    )
+
+    approve_decision(proposal, user=lead)
+
+    proposal.refresh_from_db()
+    assert proposal.decided_on == date(2026, 9, 12)
+
+
+def test_reject_uses_current_state_not_stale_instance(
+    lead, member, project, lead_membership
+):
+    Membership.objects.create(user=member, project=project)
+    proposal = create_decision(user=member, project=project, text="Proposal")
+    stale = Decision.objects.get(pk=proposal.pk)
+    approve_decision(proposal, user=lead)
+
+    with pytest.raises(ValidationError):
+        reject_decision(stale, user=lead)
+
+    proposal.refresh_from_db()
+    assert proposal.status == Decision.Status.APPROVED

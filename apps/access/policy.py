@@ -2,6 +2,7 @@ from django.core.exceptions import PermissionDenied
 
 from apps.context.models import Decision, Rule
 from apps.projects.models import Membership, Project
+from apps.tokens.models import PersonalAccessToken
 
 
 def _active(user):
@@ -127,34 +128,53 @@ def _can_change_decision_status(user, decision):
 
 
 ACTIONS = {
-    "users.manage": _is_admin,
-    "teams.manage": _is_admin,
-    "clients.manage": _is_admin,
-    "projects.create": _is_admin,
-    "rules.manage_shared": _is_admin,
-    "project.view": _can_project_view,
-    "project.edit": _can_project_admin,
-    "project.manage_members": _can_project_admin,
-    "project.manage_repositories": _can_project_admin,
-    "project.propose": _can_project_propose,
-    "project.approve": _can_project_approve,
-    "rule.view": _can_view_rule,
-    "rule.edit": _can_edit_rule,
-    "rule.change_status": _can_change_rule_status,
-    "decision.view": _can_view_decision,
-    "decision.edit": _can_edit_decision,
-    "decision.change_status": _can_change_decision_status,
+    "users.manage": ("write", _is_admin),
+    "teams.manage": ("write", _is_admin),
+    "clients.manage": ("write", _is_admin),
+    "projects.create": ("write", _is_admin),
+    "rules.manage_shared": ("write", _is_admin),
+    "project.view": ("read", _can_project_view),
+    "project.edit": ("write", _can_project_admin),
+    "project.manage_members": ("write", _can_project_admin),
+    "project.manage_repositories": ("write", _can_project_admin),
+    "project.propose": ("write", _can_project_propose),
+    "project.approve": ("write", _can_project_approve),
+    "rule.view": ("read", _can_view_rule),
+    "rule.edit": ("write", _can_edit_rule),
+    "rule.change_status": ("write", _can_change_rule_status),
+    "decision.view": ("read", _can_view_decision),
+    "decision.edit": ("write", _can_edit_decision),
+    "decision.change_status": ("write", _can_change_decision_status),
+    "tokens.manage_own": ("write", lambda user, obj: True),
+    "tokens.manage_all": ("write", _is_admin),
+    "token.revoke": (
+        "write",
+        lambda user, token: (
+            isinstance(token, PersonalAccessToken)
+            and (token.user_id == user.pk or user.is_admin)
+        ),
+    ),
 }
 
 
-def can(user, action, obj=None):
+def can(user, action, obj=None, token=None):
     try:
-        predicate = ACTIONS[action]
+        kind, predicate = ACTIONS[action]
     except (KeyError, TypeError):
         raise ValueError(f"Unknown permission action: {action}") from None
-    return _active(user) and predicate(user, obj)
+    if not _active(user):
+        return False
+    if token is not None:
+        if (
+            token.user_id != user.pk
+            or token.status != PersonalAccessToken.Status.ACTIVE
+        ):
+            return False
+        if kind == "write" and token.scope != PersonalAccessToken.Scope.WRITE:
+            return False
+    return predicate(user, obj)
 
 
-def require(user, action, obj=None):
-    if not can(user, action, obj):
+def require(user, action, obj=None, token=None):
+    if not can(user, action, obj, token):
         raise PermissionDenied

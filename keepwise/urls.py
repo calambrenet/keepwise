@@ -21,10 +21,12 @@ from django.urls import include, path
 from django.views.i18n import set_language
 
 from apps.panel.views import home
+from apps.tokens.views import me as token_me
 from apps.users.forms import PasswordResetForm
 
 urlpatterns = [
     path("", home, name="home"),
+    path("api/v1/me", token_me, name="token_me"),
     path(
         "accounts/password_reset/",
         auth_views.PasswordResetView.as_view(form_class=PasswordResetForm),
@@ -38,4 +40,5 @@ urlpatterns = [
     path("rules/", include("apps.context.urls")),
     path("teams/", include("apps.users.team_urls")),
     path("users/", include("apps.users.urls")),
+    path("", include("apps.tokens.urls")),
 ]

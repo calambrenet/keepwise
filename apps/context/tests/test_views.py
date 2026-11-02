@@ -227,3 +227,21 @@ def test_project_form_locks_client_on_edit(project):
     assert form.is_valid()
     assert form.cleaned_data["client"] == project.client
     assert form.save().client == project.client
+
+
+@pytest.mark.django_db
+def test_repeated_status_actions_show_error_instead_of_500(client, lead, project):
+    Membership.objects.create(user=lead, project=project, role=Membership.Role.LEAD)
+    rule = create_rule(user=lead, project=project, title="Rule", content="Body")
+    decision = create_decision(user=lead, project=project, text="Decision")
+    client.force_login(lead)
+
+    rule_response = client.post(reverse("rule_approve", args=[rule.pk]))
+    decision_response = client.post(reverse("decision_reject", args=[decision.pk]))
+
+    assert rule_response.status_code == 302
+    assert decision_response.status_code == 302
+    rule.refresh_from_db()
+    decision.refresh_from_db()
+    assert rule.status == Rule.Status.ACTIVE
+    assert decision.status == Decision.Status.APPROVED

@@ -1,0 +1,24 @@
+{% extends "panel/base.html" %}
+{% load i18n access %}
+{% block title %}{% if show_owner %}{% translate "All API tokens" %}{% else %}{% translate "API tokens" %}{% endif %} · {% translate "KeepWise" %}{% endblock %}
+{% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}"><a href="{% url 'home' %}">{% translate "Home" %}</a>{% include "panel/icons/chevron-right.svg" %}<span>{% if show_owner %}{% translate "All API tokens" %}{% else %}{% translate "API tokens" %}{% endif %}</span></nav>{% endblock %}
+{% block page_title %}{% if show_owner %}{% translate "All API tokens" %}{% else %}{% translate "API tokens" %}{% endif %}{% endblock %}
+{% block page_description %}<p class="page-description">{% if show_owner %}{% translate "Manage tokens for every account. Token values are never shown here." %}{% else %}{% translate "Manage the tokens used by your integrations." %}{% endif %}</p>{% endblock %}
+{% block page_actions %}{% if not show_owner %}<a class="btn btn-primary" href="{% url 'token_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create token" %}</a>{% endif %}{% endblock %}
+{% block content %}
+  {% if show_owner %}
+    <form class="mb-4 flex flex-wrap items-end gap-3" method="get">
+      <div><label class="label" for="token-status">{% translate "Status" %}</label><select class="input" id="token-status" name="status"><option value="">{% translate "All statuses" %}</option><option value="active" {% if status_filter == "active" %}selected{% endif %}>{% translate "Active" %}</option><option value="expired" {% if status_filter == "expired" %}selected{% endif %}>{% translate "Expired" %}</option><option value="revoked" {% if status_filter == "revoked" %}selected{% endif %}>{% translate "Revoked" %}</option></select></div>
+      <button class="btn btn-secondary" type="submit">{% translate "Filter" %}</button>
+    </form>
+  {% endif %}
+  {% if tokens %}
+    <div class="table-container"><table class="table"><thead><tr>{% if show_owner %}<th scope="col">{% translate "User" %}</th>{% endif %}<th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Token" %}</th><th scope="col">{% translate "Scope" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Expires" %}</th><th scope="col">{% translate "Last used" %}</th><th scope="col">{% translate "Actions" %}</th></tr></thead><tbody>
+      {% for token in tokens %}
+        <tr>{% if show_owner %}<td>{{ token.user.email }}</td>{% endif %}<td>{{ token.name }}</td><td><code>{{ token.prefix }}…</code></td><td>{{ token.get_scope_display }}</td><td><span class="badge {% if token.status == 'active' %}badge-success{% elif token.status == 'expired' %}badge-warning{% else %}badge-neutral{% endif %}">{{ token.status.label }}</span></td><td>{{ token.expires_at|date:"SHORT_DATETIME_FORMAT" }}</td><td>{% if token.last_used_at %}{{ token.last_used_at|date:"SHORT_DATETIME_FORMAT" }}{% else %}{% translate "Never" %}{% endif %}</td><td>{% can "token.revoke" token as can_revoke_token %}{% if can_revoke_token and token.status != "revoked" %}<a class="btn btn-secondary btn-sm" href="{% if show_owner %}{% url 'token_admin_revoke' token.pk %}{% else %}{% url 'token_revoke' token.pk %}{% endif %}">{% translate "Revoke" %}</a>{% endif %}</td></tr>
+      {% endfor %}
+    </tbody></table></div>
+  {% else %}
+    <div class="empty-state"><p class="font-medium">{% translate "No API tokens yet." %}</p>{% if not show_owner %}<a class="btn btn-primary mt-4" href="{% url 'token_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create token" %}</a>{% endif %}</div>
+  {% endif %}
+{% endblock %}

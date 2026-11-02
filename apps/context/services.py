@@ -86,16 +86,20 @@ def create_decision(
         if can(user, "project.approve", project)
         else Decision.Status.PROPOSED
     )
-    return Decision.objects.create(
-        project=project,
-        text=text,
-        reason=reason,
-        origin=origin,
-        author=user,
-        status=status,
-        decided_on=decided_on or timezone.localdate(),
-        supersedes=supersedes,
-    )
+    with transaction.atomic():
+        decision = Decision.objects.create(
+            project=project,
+            text=text,
+            reason=reason,
+            origin=origin,
+            author=user,
+            status=status,
+            decided_on=decided_on or timezone.localdate(),
+            supersedes=supersedes,
+        )
+        if status == Decision.Status.APPROVED:
+            _retire_superseded(decision)
+    return decision
 
 
 def update_decision(
@@ -127,34 +131,38 @@ def update_decision(
     return decision
 
 
+def _retire_superseded(decision):
+    """Mark the decision this one replaces as superseded; call inside a transaction."""
+    if not decision.supersedes_id:
+        return
+    old_decision = Decision.objects.select_for_update().get(pk=decision.supersedes_id)
+    if (
+        old_decision.project_id != decision.project_id
+        or old_decision.status != Decision.Status.APPROVED
+    ):
+        raise ValidationError(
+            "Only an approved decision of this project can be superseded."
+        )
+    old_decision.status = Decision.Status.SUPERSEDED
+    old_decision.save(update_fields=["status", "updated_at"])
+
+
 @transaction.atomic
 def approve_decision(decision, *, user):
     require(user, "decision.change_status", decision)
     decision = Decision.objects.select_for_update().get(pk=decision.pk)
     if decision.status != Decision.Status.PROPOSED:
         raise ValidationError("Only proposed decisions can be approved.")
-    old_decision = None
-    if decision.supersedes_id:
-        old_decision = Decision.objects.select_for_update().get(
-            pk=decision.supersedes_id
-        )
-        if (
-            old_decision.project_id != decision.project_id
-            or old_decision.status != Decision.Status.APPROVED
-        ):
-            raise ValidationError(
-                "Only an approved decision of this project can be superseded."
-            )
-        old_decision.status = Decision.Status.SUPERSEDED
-        old_decision.save(update_fields=["status", "updated_at"])
+    _retire_superseded(decision)
     decision.status = Decision.Status.APPROVED
-    decision.decided_on = timezone.localdate()
-    decision.save(update_fields=["status", "decided_on", "updated_at"])
+    decision.save(update_fields=["status", "updated_at"])
     return decision
 
 
+@transaction.atomic
 def reject_decision(decision, *, user):
     require(user, "decision.change_status", decision)
+    decision = Decision.objects.select_for_update().get(pk=decision.pk)
     if decision.status != Decision.Status.PROPOSED:
         raise ValidationError("Only proposed decisions can be rejected.")
     decision.status = Decision.Status.REJECTED

@@ -1,8 +1,10 @@
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db.models import Prefetch
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from apps.access.policy import can, require, visible_projects
 from apps.context.context import render_context_markdown
@@ -18,6 +20,11 @@ from apps.context.services import (
     update_rule,
 )
 from apps.projects.models import Client
+
+# Shown when a status action no longer applies (double submit or someone acted first).
+STALE_ACTION_MESSAGE = gettext_lazy(
+    "This action is no longer possible: the item has changed. Review its current state."
+)
 
 
 def project_for_user(request, client_slug, project_slug):
@@ -131,9 +138,13 @@ def rule_status(request, pk, action):
         raise Http404
     rule = rule_for_user(request, pk)
     status = Rule.Status.ACTIVE if action == "approve" else Rule.Status.ARCHIVED
-    set_rule_status(rule, status, user=request.user)
-    message = _("Rule approved.") if action == "approve" else _("Rule archived.")
-    messages.success(request, message)
+    try:
+        set_rule_status(rule, status, user=request.user)
+    except ValidationError:
+        messages.error(request, STALE_ACTION_MESSAGE)
+    else:
+        message = _("Rule approved.") if action == "approve" else _("Rule archived.")
+        messages.success(request, message)
     return redirect("rule_detail", pk=rule.pk)
 
 
@@ -235,12 +246,15 @@ def decision_action(request, pk, action):
     if request.method != "POST":
         raise Http404
     decision = decision_for_user(request, pk)
-    if action == "approve":
-        approve_decision(decision, user=request.user)
-        messages.success(request, _("Decision approved."))
-    else:
-        reject_decision(decision, user=request.user)
-        messages.success(request, _("Decision rejected."))
+    try:
+        if action == "approve":
+            approve_decision(decision, user=request.user)
+            messages.success(request, _("Decision approved."))
+        else:
+            reject_decision(decision, user=request.user)
+            messages.success(request, _("Decision rejected."))
+    except ValidationError:
+        messages.error(request, STALE_ACTION_MESSAGE)
     return redirect("decision_detail", pk=decision.pk)
 
 

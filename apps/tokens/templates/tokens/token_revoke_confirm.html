@@ -1,0 +1,9 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Revoke API token" %} · {% translate "KeepWise" %}{% endblock %}
+{% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}"><a href="{% if show_owner %}{% url 'token_admin_list' %}{% else %}{% url 'token_list' %}{% endif %}">{% if show_owner %}{% translate "All API tokens" %}{% else %}{% translate "API tokens" %}{% endif %}</a>{% include "panel/icons/chevron-right.svg" %}<span>{% translate "Revoke token" %}</span></nav>{% endblock %}
+{% block page_title %}{% translate "Revoke API token" %}{% endblock %}
+{% block page_description %}<p class="page-description">{% translate "This action is permanent. Any integration using this token will stop working." %}</p>{% endblock %}
+{% block content %}
+  <section class="card"><div class="card-body max-w-2xl space-y-4"><h2 class="card-title">{{ token.name }}</h2><p><code>{{ token.prefix }}…</code> · {{ token.get_scope_display }}</p>{% if show_owner %}<p>{{ token.user.email }}</p>{% endif %}<form method="post">{% csrf_token %}<div class="flex flex-wrap gap-2"><a class="btn btn-ghost" href="{% if show_owner %}{% url 'token_admin_list' %}{% else %}{% url 'token_list' %}{% endif %}">{% translate "Cancel" %}</a><button class="btn btn-danger" type="submit">{% translate "Revoke token" %}</button></div></form></div></section>
+{% endblock %}

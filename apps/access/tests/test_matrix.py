@@ -8,6 +8,8 @@ from django.test.utils import CaptureQueriesContext
 from apps.access.policy import ACTIONS, can, project_role, require, visible_projects
 from apps.context.models import Decision, Rule
 from apps.projects.models import Client, Membership, Project
+from apps.tokens.models import PersonalAccessToken
+from apps.tokens.services import create_token
 
 User = get_user_model()
 
@@ -88,6 +90,23 @@ def policy_data(db):
                 author=actors["member"],
             )
 
+    tokens = {
+        actor_name: {
+            scope: create_token(
+                actor,
+                f"{actor_name} {scope}",
+                scope,
+                30,
+            )[0]
+            for scope in (
+                PersonalAccessToken.Scope.READ,
+                PersonalAccessToken.Scope.WRITE,
+            )
+        }
+        for actor_name, actor in actors.items()
+        if actor.is_authenticated
+    }
+
     return {
         "actors": actors,
         "client": client,
@@ -97,6 +116,7 @@ def policy_data(db):
         "inactive_client_project": inactive_client_project,
         "rules": rules,
         "decisions": decisions,
+        "tokens": tokens,
     }
 
 
@@ -187,14 +207,44 @@ def test_policy_matrix_covers_every_action_and_scope(policy_data):
                 allowed = set()
             matrix.append((action, decision, allowed))
 
+    active_actors = {
+        "admin",
+        "lead",
+        "member",
+        "other_member",
+        "outsider",
+        "superuser_member",
+    }
+    matrix.extend(
+        (
+            ("tokens.manage_own", None, active_actors),
+            ("tokens.manage_all", None, admin_only),
+        )
+    )
+    for owner_name, owner_tokens in policy_data["tokens"].items():
+        for token in owner_tokens.values():
+            owner_actions = {owner_name} if owner_name in active_actors else set()
+            matrix.append(("token.revoke", token, admin_only | owner_actions))
+
     assert {action for action, _, _ in matrix} == set(ACTIONS)
     for action, obj, allowed_actors in matrix:
         for actor_name, user in actors.items():
-            assert can(user, action, obj) is (actor_name in allowed_actors), (
+            allowed = actor_name in allowed_actors
+            assert can(user, action, obj) is allowed, (
                 action,
                 obj,
                 actor_name,
             )
+            actor_tokens = policy_data["tokens"].get(actor_name)
+            if actor_tokens:
+                assert can(user, action, obj, token=actor_tokens["write"]) is allowed
+                expected_read = allowed and ACTIONS[action][0] == "read"
+                assert (
+                    can(user, action, obj, token=actor_tokens["read"]) is expected_read
+                )
+
+    member_token = policy_data["tokens"]["member"][PersonalAccessToken.Scope.WRITE]
+    assert not can(actors["other_member"], "project.view", project, token=member_token)
 
 
 @pytest.mark.django_db
