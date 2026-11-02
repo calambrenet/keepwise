@@ -8,6 +8,7 @@ from django.test import RequestFactory
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.audit.models import AuditEvent
 from apps.tokens.authentication import authenticate_bearer, token_required
 from apps.tokens.models import PersonalAccessToken
 from apps.tokens.services import create_token, revoke_token
@@ -34,6 +35,12 @@ def read_endpoint(request):
 @token_required("write")
 def write_endpoint(request):
     return JsonResponse({"email": request.user.email})
+
+
+@token_required("read")
+def ids_endpoint(request):
+    request.audit_returned_ids = [11, 12]
+    return JsonResponse({"ids": request.audit_returned_ids})
 
 
 @pytest.mark.django_db
@@ -71,7 +78,7 @@ def test_token_required_sets_user_and_token_on_authenticated_request(user):
 
 @pytest.mark.django_db
 def test_token_required_rejects_read_token_for_write_scope(user):
-    _, raw = create_token(user, "Read only", PersonalAccessToken.Scope.READ, 90)
+    token, raw = create_token(user, "Read only", PersonalAccessToken.Scope.READ, 90)
 
     response = write_endpoint(request_with_authorization(f"Bearer {raw}"))
 
@@ -79,6 +86,10 @@ def test_token_required_rejects_read_token_for_write_scope(user):
     assert json.loads(response.content) == {
         "error": "This token does not have write scope."
     }
+    event = AuditEvent.objects.get(action="api.request")
+    assert event.outcome == AuditEvent.Outcome.DENIED
+    assert event.token == token
+    assert event.metadata["status"] == 403
 
 
 @pytest.mark.django_db
@@ -198,6 +209,46 @@ def test_me_returns_user_and_token_metadata(client, user):
         data["token"]["expires_at"].replace("Z", "+00:00")
     )
     assert abs((expires_at - token.expires_at).total_seconds()) < 0.001
+    event = AuditEvent.objects.get(action="api.request")
+    assert event.source == AuditEvent.Source.API
+    assert event.actor == user
+    assert event.token == token
+    assert event.token_prefix == token.prefix
+    assert event.metadata == {
+        "endpoint": reverse("token_me"),
+        "method": "GET",
+        "status": 200,
+    }
+
+
+@pytest.mark.django_db
+def test_token_request_records_returned_ids(user):
+    _, raw = create_token(user, "CLI", PersonalAccessToken.Scope.READ, 90)
+
+    response = ids_endpoint(request_with_authorization(f"Bearer {raw}"))
+
+    assert response.status_code == 200
+    event = AuditEvent.objects.get(action="api.request")
+    assert event.metadata["returned_ids"] == ["11", "12"]
+
+
+@pytest.mark.django_db
+def test_invalid_token_is_audited_without_credential(client):
+    raw = "kw_never-log-this-token"
+
+    response = client.get(reverse("token_me"), HTTP_AUTHORIZATION=f"Bearer {raw}")
+
+    assert response.status_code == 401
+    event = AuditEvent.objects.get(action="auth.token_failed")
+    assert event.source == AuditEvent.Source.API
+    assert event.outcome == AuditEvent.Outcome.FAILED
+    assert event.actor is None
+    assert event.token is None
+    assert event.metadata == {
+        "endpoint": reverse("token_me"),
+        "method": "GET",
+    }
+    assert raw not in str(event)
 
 
 @pytest.mark.django_db

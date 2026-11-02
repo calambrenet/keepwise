@@ -3,8 +3,10 @@ import hashlib
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.utils import timezone
 
+from apps.audit.models import AuditEvent
 from apps.tokens.models import PersonalAccessToken
 from apps.tokens.services import create_token, revoke_token
 
@@ -27,6 +29,11 @@ def test_create_token_returns_one_time_value_and_stores_only_hash(user):
     assert token.status == PersonalAccessToken.Status.ACTIVE
     assert raw not in str(token)
     assert token.expires_at > timezone.now()
+    event = AuditEvent.objects.get(action="token.create")
+    assert event.actor == user
+    assert event.object_id == str(token.pk)
+    assert event.metadata == {"changed_fields": ["expires_at", "name", "scope"]}
+    assert raw not in str(event)
 
 
 @pytest.mark.django_db
@@ -38,6 +45,16 @@ def test_create_token_returns_unique_random_values(user):
 
     assert first_raw != second_raw
     assert first.token_hash != second.token_hash
+
+
+@pytest.mark.django_db
+def test_rolled_back_token_creation_leaves_no_success_event(user):
+    with pytest.raises(RuntimeError), transaction.atomic():
+        create_token(user, "Rollback", PersonalAccessToken.Scope.READ, 30)
+        raise RuntimeError("roll back")
+
+    assert not PersonalAccessToken.objects.exists()
+    assert not AuditEvent.objects.filter(action="token.create").exists()
 
 
 @pytest.mark.django_db
@@ -69,8 +86,10 @@ def test_revoke_token_records_actor_and_is_idempotent(user):
     assert first_revoked_at is not None
     assert token.revoked_by == user
     assert token.status == PersonalAccessToken.Status.REVOKED
+    assert AuditEvent.objects.filter(action="token.revoke").count() == 1
 
     revoke_token(token, None)
     token.refresh_from_db()
     assert token.revoked_at == first_revoked_at
     assert token.revoked_by == user
+    assert AuditEvent.objects.filter(action="token.revoke").count() == 1

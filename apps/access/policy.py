@@ -147,6 +147,7 @@ ACTIONS = {
     "decision.change_status": ("write", _can_change_decision_status),
     "tokens.manage_own": ("write", lambda user, obj: True),
     "tokens.manage_all": ("write", _is_admin),
+    "audit.view": ("read", _is_admin),
     "token.revoke": (
         "write",
         lambda user, token: (

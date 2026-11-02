@@ -1,0 +1,90 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Audit" %} · {% translate "KeepWise" %}{% endblock %}
+{% block page_title %}{% translate "Audit" %}{% endblock %}
+{% block page_description %}<p class="page-description">{% translate "Review security and activity events." %}</p>{% endblock %}
+{% block content %}
+  <form method="get" class="card mb-6 grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
+    <label class="field">
+      <span class="form-label">{% translate "Actor" %}</span>
+      <input class="input" type="search" name="actor" value="{{ filters.actor }}">
+    </label>
+    <label class="field">
+      <span class="form-label">{% translate "Action" %}</span>
+      <input class="input" type="search" name="action" value="{{ filters.action }}">
+    </label>
+    <label class="field">
+      <span class="form-label">{% translate "Source" %}</span>
+      <select class="input" name="source">
+        <option value="">{% translate "All sources" %}</option>
+        {% for value, label in sources %}<option value="{{ value }}"{% if filters.source == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span class="form-label">{% translate "Outcome" %}</span>
+      <select class="input" name="outcome">
+        <option value="">{% translate "All outcomes" %}</option>
+        {% for value, label in outcomes %}<option value="{{ value }}"{% if filters.outcome == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span class="form-label">{% translate "Project" %}</span>
+      <select class="input" name="project">
+        <option value="">{% translate "All projects" %}</option>
+        {% for project in projects %}<option value="{{ project.pk }}"{% if filters.project == project.pk|stringformat:"s" %} selected{% endif %}>{{ project.full_slug }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span class="form-label">{% translate "From" %}</span>
+      <input class="input" type="date" name="date_from" value="{{ filters.date_from }}">
+    </label>
+    <label class="field">
+      <span class="form-label">{% translate "To" %}</span>
+      <input class="input" type="date" name="date_to" value="{{ filters.date_to }}">
+    </label>
+    <div class="flex items-end gap-2">
+      <button class="btn btn-primary" type="submit">{% translate "Filter" %}</button>
+      <a class="btn btn-secondary" href="{% url 'audit_list' %}">{% translate "Clear" %}</a>
+    </div>
+  </form>
+
+  <div class="card overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Date and time" %}</th>
+          <th scope="col">{% translate "Actor" %}</th>
+          <th scope="col">{% translate "Action" %}</th>
+          <th scope="col">{% translate "Source" %}</th>
+          <th scope="col">{% translate "Outcome" %}</th>
+          <th scope="col">{% translate "Object" %}</th>
+          <th scope="col">{% translate "Project" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in events %}
+          <tr>
+            <td class="whitespace-nowrap">{{ event.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+            <td>{{ event.actor_email|default:"—" }}</td>
+            <td><code>{{ event.action }}</code></td>
+            <td>{{ event.get_source_display }}{% if event.token_prefix %}<span class="block text-fg-muted">{{ event.token_prefix }}</span>{% endif %}</td>
+            <td>{{ event.get_outcome_display }}</td>
+            <td>{{ event.object_repr|default:"—" }}</td>
+            <td>{{ event.project.full_slug|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="py-8 text-center text-fg-muted">{% translate "No audit events found." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-4 flex items-center justify-between" aria-label="{% translate 'Audit pages' %}">
+      <span class="text-sm text-fg-muted">{% blocktranslate with page=page_obj.number pages=page_obj.paginator.num_pages %}Page {{ page }} of {{ pages }}{% endblocktranslate %}</span>
+      <div class="flex gap-2">
+        {% if page_obj.has_previous %}<a class="btn btn-secondary" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+        {% if page_obj.has_next %}<a class="btn btn-secondary" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+      </div>
+    </nav>
+  {% endif %}
+{% endblock %}

@@ -7,6 +7,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.utils.translation import gettext_lazy as _
 
+from apps.audit.services import record
 from apps.users.models import User
 
 
@@ -21,6 +22,7 @@ def send_invitation(user, request):
     subject = render_to_string("users/invitation_subject.txt", context).strip()
     body = render_to_string("users/invitation_email.txt", context)
     mail.send_mail(subject, body, None, [user.email])
+    record("user.invitation_sent", obj=user)
 
 
 def ensure_admin_remains(user, *, role, is_active):

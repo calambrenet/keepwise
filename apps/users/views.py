@@ -13,6 +13,8 @@ from django.views import View
 from django.views.generic import CreateView, ListView, UpdateView
 
 from apps.access.mixins import PermissionRequiredMixin
+from apps.audit.metadata import changed_fields, status_transition
+from apps.audit.services import record
 from apps.users.forms import UserCreateForm, UserEditForm
 from apps.users.services import ensure_admin_remains, send_invitation
 
@@ -27,6 +29,7 @@ class UserListView(PermissionRequiredMixin, ListView):
     queryset = User.objects.order_by("email")
 
 
+@method_decorator(transaction.atomic, name="dispatch")
 class UserCreateView(PermissionRequiredMixin, CreateView):
     permission_action = "users.manage"
     model = User
@@ -42,6 +45,9 @@ class UserCreateView(PermissionRequiredMixin, CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
+        record(
+            "user.create", obj=self.object, metadata=changed_fields(*form.changed_data)
+        )
         try:
             send_invitation(self.object, self.request)
         except (OSError, SMTPException):
@@ -75,8 +81,11 @@ class UserUpdateView(PermissionRequiredMixin, UpdateView):
         return context
 
     def form_valid(self, form):
+        changed = changed_fields(*form.changed_data)
         messages.success(self.request, _("User updated."))
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        record("user.update", obj=self.object, metadata=changed)
+        return response
 
 
 @method_decorator(transaction.atomic, name="dispatch")
@@ -85,6 +94,7 @@ class UserActiveUpdateView(PermissionRequiredMixin, View):
 
     def post(self, request, pk):
         user = get_object_or_404(User, pk=pk)
+        was_active = user.is_active
         user.is_active = not user.is_active
         action_message = (
             _("User deactivated.") if not user.is_active else _("User activated.")
@@ -107,6 +117,14 @@ class UserActiveUpdateView(PermissionRequiredMixin, View):
                 },
             )
         user.save(update_fields=["is_active"])
+        record(
+            "user.activated" if user.is_active else "user.deactivated",
+            obj=user,
+            metadata=status_transition(
+                "active" if was_active else "inactive",
+                "active" if user.is_active else "inactive",
+            ),
+        )
         return render(
             request,
             "users/_user_row.html",

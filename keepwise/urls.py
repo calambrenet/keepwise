@@ -15,22 +15,35 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
-from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_not_required
 from django.urls import include, path
 from django.views.i18n import set_language
 
+from apps.audit.auth_views import (
+    PasswordChangeView,
+    PasswordResetConfirmView,
+    PasswordResetView,
+)
 from apps.panel.views import home
 from apps.tokens.views import me as token_me
-from apps.users.forms import PasswordResetForm
 
 urlpatterns = [
     path("", home, name="home"),
     path("api/v1/me", token_me, name="token_me"),
     path(
         "accounts/password_reset/",
-        auth_views.PasswordResetView.as_view(form_class=PasswordResetForm),
+        PasswordResetView.as_view(),
         name="password_reset",
+    ),
+    path(
+        "accounts/password_change/",
+        PasswordChangeView.as_view(),
+        name="password_change",
+    ),
+    path(
+        "accounts/reset/<uidb64>/<token>/",
+        PasswordResetConfirmView.as_view(),
+        name="password_reset_confirm",
     ),
     path("accounts/", include("django.contrib.auth.urls")),
     path("i18n/setlang/", login_not_required(set_language), name="set_language"),
@@ -41,4 +54,5 @@ urlpatterns = [
     path("teams/", include("apps.users.team_urls")),
     path("users/", include("apps.users.urls")),
     path("", include("apps.tokens.urls")),
+    path("audit/", include("apps.audit.urls")),
 ]

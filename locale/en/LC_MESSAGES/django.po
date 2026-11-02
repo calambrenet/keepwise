@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 10:20+0100\n"
+"POT-Creation-Date: 2026-11-02 10:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,6 +17,242 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/audit/models.py:9
+msgid "Panel"
+msgstr ""
+
+#: apps/audit/models.py:10
+msgid "API"
+msgstr ""
+
+#: apps/audit/models.py:11
+msgid "MCP"
+msgstr ""
+
+#: apps/audit/models.py:12 apps/panel/templates/panel/_theme_menu.html:8
+msgid "System"
+msgstr ""
+
+#: apps/audit/models.py:15
+msgid "Success"
+msgstr ""
+
+#: apps/audit/models.py:16
+msgid "Denied"
+msgstr ""
+
+#: apps/audit/models.py:17
+msgid "Failed"
+msgstr ""
+
+#: apps/audit/models.py:19 apps/context/models.py:65 apps/context/models.py:102
+#: apps/context/models.py:157 apps/tokens/models.py:27
+msgid "created at"
+msgstr ""
+
+#: apps/audit/models.py:26
+msgid "actor"
+msgstr ""
+
+#: apps/audit/models.py:28
+msgid "actor email"
+msgstr ""
+
+#: apps/audit/models.py:30
+msgid "source"
+msgstr ""
+
+#: apps/audit/models.py:38
+msgid "token"
+msgstr ""
+
+#: apps/audit/models.py:40
+msgid "token prefix"
+msgstr ""
+
+#: apps/audit/models.py:41
+msgid "action"
+msgstr ""
+
+#: apps/audit/models.py:43
+msgid "outcome"
+msgstr ""
+
+#: apps/audit/models.py:45
+msgid "object type"
+msgstr ""
+
+#: apps/audit/models.py:46
+msgid "object ID"
+msgstr ""
+
+#: apps/audit/models.py:47
+msgid "object"
+msgstr ""
+
+#: apps/audit/models.py:54 apps/context/models.py:49 apps/context/models.py:131
+#: apps/projects/models.py:48 apps/projects/models.py:80
+#: apps/projects/models.py:132
+#: apps/projects/templates/projects/project_form.html:25
+#: apps/projects/templates/projects/project_form.html:27
+#: apps/projects/templates/projects/project_form.html:65
+msgid "project"
+msgstr ""
+
+#: apps/audit/models.py:56
+msgid "metadata"
+msgstr ""
+
+#: apps/audit/models.py:57
+msgid "IP address"
+msgstr ""
+
+#: apps/audit/models.py:58
+msgid "user agent"
+msgstr ""
+
+#: apps/audit/models.py:62
+msgid "audit event"
+msgstr ""
+
+#: apps/audit/models.py:63
+msgid "audit events"
+msgstr "audit events"
+
+#: apps/audit/models.py:77
+msgid "Audit events are append-only."
+msgstr "Audit events are append-only."
+
+#: apps/audit/templates/audit/audit_list.html:3
+#: apps/audit/templates/audit/audit_list.html:4
+#: apps/panel/templates/panel/_nav_links.html:17
+msgid "Audit"
+msgstr "Audit"
+
+#: apps/audit/templates/audit/audit_list.html:3
+#: apps/context/templates/context/decision_detail.html:3
+#: apps/context/templates/context/decision_form.html:3
+#: apps/context/templates/context/decision_list.html:3
+#: apps/context/templates/context/project_context_preview.html:3
+#: apps/context/templates/context/rule_detail.html:3
+#: apps/context/templates/context/rule_form.html:3
+#: apps/context/templates/context/rule_list.html:3
+#: apps/panel/templates/panel/auth_base.html:19
+#: apps/panel/templates/panel/base.html:9
+#: apps/panel/templates/panel/base.html:20
+#: apps/panel/templates/panel/home.html:3
+#: apps/panel/templates/registration/logged_out.html:3
+#: apps/panel/templates/registration/login.html:3
+#: apps/panel/templates/registration/password_change_done.html:3
+#: apps/panel/templates/registration/password_change_form.html:3
+#: apps/panel/templates/registration/password_reset_complete.html:3
+#: apps/panel/templates/registration/password_reset_confirm.html:3
+#: apps/panel/templates/registration/password_reset_done.html:3
+#: apps/panel/templates/registration/password_reset_form.html:3
+#: apps/projects/templates/projects/client_form.html:3
+#: apps/projects/templates/projects/client_list.html:3
+#: apps/projects/templates/projects/project_detail.html:3
+#: apps/projects/templates/projects/project_form.html:3
+#: apps/projects/templates/projects/project_list.html:3
+#: apps/tokens/templates/tokens/token_created.html:3
+#: apps/tokens/templates/tokens/token_form.html:3
+#: apps/tokens/templates/tokens/token_list.html:3
+#: apps/tokens/templates/tokens/token_revoke_confirm.html:3
+#: apps/users/templates/users/team_confirm_delete.html:3
+#: apps/users/templates/users/team_form.html:3
+#: apps/users/templates/users/team_list.html:3
+#: apps/users/templates/users/user_form.html:3
+#: apps/users/templates/users/user_list.html:3
+msgid "KeepWise"
+msgstr ""
+
+#: apps/audit/templates/audit/audit_list.html:5
+msgid "Review security and activity events."
+msgstr "Review security and activity events."
+
+#: apps/audit/templates/audit/audit_list.html:9
+#: apps/audit/templates/audit/audit_list.html:56
+msgid "Actor"
+msgstr "Actor"
+
+#: apps/audit/templates/audit/audit_list.html:13
+#: apps/audit/templates/audit/audit_list.html:57
+msgid "Action"
+msgstr "Action"
+
+#: apps/audit/templates/audit/audit_list.html:17
+#: apps/audit/templates/audit/audit_list.html:58
+msgid "Source"
+msgstr "Source"
+
+#: apps/audit/templates/audit/audit_list.html:19
+msgid "All sources"
+msgstr "All sources"
+
+#: apps/audit/templates/audit/audit_list.html:24
+#: apps/audit/templates/audit/audit_list.html:59
+msgid "Outcome"
+msgstr "Outcome"
+
+#: apps/audit/templates/audit/audit_list.html:26
+msgid "All outcomes"
+msgstr "All outcomes"
+
+#: apps/audit/templates/audit/audit_list.html:31
+#: apps/audit/templates/audit/audit_list.html:61
+msgid "Project"
+msgstr "Project"
+
+#: apps/audit/templates/audit/audit_list.html:33
+msgid "All projects"
+msgstr "All projects"
+
+#: apps/audit/templates/audit/audit_list.html:38
+msgid "From"
+msgstr "From"
+
+#: apps/audit/templates/audit/audit_list.html:42
+msgid "To"
+msgstr "To"
+
+#: apps/audit/templates/audit/audit_list.html:46
+#: apps/tokens/templates/tokens/token_list.html:12
+msgid "Filter"
+msgstr ""
+
+#: apps/audit/templates/audit/audit_list.html:47
+msgid "Clear"
+msgstr "Clear"
+
+#: apps/audit/templates/audit/audit_list.html:55
+msgid "Date and time"
+msgstr "Date and time"
+
+#: apps/audit/templates/audit/audit_list.html:60
+msgid "Object"
+msgstr "Object"
+
+#: apps/audit/templates/audit/audit_list.html:76
+msgid "No audit events found."
+msgstr "No audit events found."
+
+#: apps/audit/templates/audit/audit_list.html:82
+msgid "Audit pages"
+msgstr "Audit pages"
+
+#: apps/audit/templates/audit/audit_list.html:83
+#, python-format
+msgid "Page %(page)s of %(pages)s"
+msgstr "Page %(page)s of %(pages)s"
+
+#: apps/audit/templates/audit/audit_list.html:85
+msgid "Previous"
+msgstr "Previous"
+
+#: apps/audit/templates/audit/audit_list.html:86
+msgid "Next"
+msgstr "Next"
 
 #: apps/context/forms.py:23
 msgid "Optionally replace an approved decision."
@@ -51,15 +287,6 @@ msgstr ""
 msgid "client"
 msgstr ""
 
-#: apps/context/models.py:49 apps/context/models.py:131
-#: apps/projects/models.py:48 apps/projects/models.py:80
-#: apps/projects/models.py:132
-#: apps/projects/templates/projects/project_form.html:25
-#: apps/projects/templates/projects/project_form.html:27
-#: apps/projects/templates/projects/project_form.html:65
-msgid "project"
-msgstr ""
-
 #: apps/context/models.py:51 apps/context/models.py:93
 msgid "title"
 msgstr ""
@@ -83,11 +310,6 @@ msgstr ""
 
 #: apps/context/models.py:64 apps/context/models.py:92
 msgid "version"
-msgstr ""
-
-#: apps/context/models.py:65 apps/context/models.py:102
-#: apps/context/models.py:157 apps/tokens/models.py:27
-msgid "created at"
 msgstr ""
 
 #: apps/context/models.py:66 apps/context/models.py:158
@@ -245,42 +467,6 @@ msgstr ""
 #: apps/context/templates/context/decision_form.html:7
 #: apps/context/templates/context/decision_list.html:7
 msgid "Record decision"
-msgstr ""
-
-#: apps/context/templates/context/decision_detail.html:3
-#: apps/context/templates/context/decision_form.html:3
-#: apps/context/templates/context/decision_list.html:3
-#: apps/context/templates/context/project_context_preview.html:3
-#: apps/context/templates/context/rule_detail.html:3
-#: apps/context/templates/context/rule_form.html:3
-#: apps/context/templates/context/rule_list.html:3
-#: apps/panel/templates/panel/auth_base.html:19
-#: apps/panel/templates/panel/base.html:9
-#: apps/panel/templates/panel/base.html:20
-#: apps/panel/templates/panel/home.html:3
-#: apps/panel/templates/registration/logged_out.html:3
-#: apps/panel/templates/registration/login.html:3
-#: apps/panel/templates/registration/password_change_done.html:3
-#: apps/panel/templates/registration/password_change_form.html:3
-#: apps/panel/templates/registration/password_reset_complete.html:3
-#: apps/panel/templates/registration/password_reset_confirm.html:3
-#: apps/panel/templates/registration/password_reset_done.html:3
-#: apps/panel/templates/registration/password_reset_form.html:3
-#: apps/projects/templates/projects/client_form.html:3
-#: apps/projects/templates/projects/client_list.html:3
-#: apps/projects/templates/projects/project_detail.html:3
-#: apps/projects/templates/projects/project_form.html:3
-#: apps/projects/templates/projects/project_list.html:3
-#: apps/tokens/templates/tokens/token_created.html:3
-#: apps/tokens/templates/tokens/token_form.html:3
-#: apps/tokens/templates/tokens/token_list.html:3
-#: apps/tokens/templates/tokens/token_revoke_confirm.html:3
-#: apps/users/templates/users/team_confirm_delete.html:3
-#: apps/users/templates/users/team_form.html:3
-#: apps/users/templates/users/team_list.html:3
-#: apps/users/templates/users/user_form.html:3
-#: apps/users/templates/users/user_list.html:3
-msgid "KeepWise"
 msgstr ""
 
 #: apps/context/templates/context/decision_detail.html:4
@@ -603,10 +789,6 @@ msgstr ""
 #: apps/panel/templates/panel/_theme_menu.html:3
 #: apps/panel/templates/panel/_theme_menu.html:7
 msgid "Theme"
-msgstr ""
-
-#: apps/panel/templates/panel/_theme_menu.html:8
-msgid "System"
 msgstr ""
 
 #: apps/panel/templates/panel/_theme_menu.html:9
@@ -1132,11 +1314,11 @@ msgstr ""
 msgid "personal access tokens"
 msgstr ""
 
-#: apps/tokens/services.py:16
+#: apps/tokens/services.py:20
 msgid "Select a valid token scope."
 msgstr ""
 
-#: apps/tokens/services.py:18
+#: apps/tokens/services.py:22
 msgid "Select a valid token expiry."
 msgstr ""
 
@@ -1224,10 +1406,6 @@ msgstr ""
 msgid "All statuses"
 msgstr ""
 
-#: apps/tokens/templates/tokens/token_list.html:12
-msgid "Filter"
-msgstr ""
-
 #: apps/tokens/templates/tokens/token_list.html:16
 #: apps/users/templates/users/user_list.html:12
 msgid "User"
@@ -1312,7 +1490,7 @@ msgstr ""
 msgid "teams"
 msgstr ""
 
-#: apps/users/services.py:39
+#: apps/users/services.py:41
 msgid "At least one active administrator is required."
 msgstr ""
 
@@ -1469,36 +1647,36 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-#: apps/users/views.py:51
+#: apps/users/views.py:55
 msgid ""
 "User created, but the invitation could not be sent. Resend it from the user "
 "list."
 msgstr ""
 
-#: apps/users/views.py:56
+#: apps/users/views.py:60
 msgid "User created and invitation sent."
 msgstr ""
 
-#: apps/users/views.py:78
+#: apps/users/views.py:83
 msgid "User updated."
 msgstr ""
 
-#: apps/users/views.py:90
+#: apps/users/views.py:98
 msgid "User deactivated."
 msgstr ""
 
-#: apps/users/views.py:90
+#: apps/users/views.py:98
 msgid "User activated."
 msgstr ""
 
-#: apps/users/views.py:126
+#: apps/users/views.py:142
 msgid "Invitation sent."
 msgstr ""
 
-#: keepwise/settings/base.py:98
+#: keepwise/settings/base.py:101
 msgid "Spanish"
 msgstr ""
 
-#: keepwise/settings/base.py:98
+#: keepwise/settings/base.py:101
 msgid "English"
 msgstr ""

@@ -5,6 +5,7 @@ SECTION_PREFIXES = {
     "rule_": "rules",
     "project_": "projects",
     "token_": "tokens",
+    "audit_": "audit",
 }
 
 

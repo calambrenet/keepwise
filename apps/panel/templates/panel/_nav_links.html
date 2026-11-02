@@ -13,3 +13,6 @@
 {% can "tokens.manage_all" as can_manage_all_tokens %}{% if can_manage_all_tokens %}
   <a class="nav-link" href="{% url 'token_admin_list' %}"{% if nav_section == "tokens" %} aria-current="page"{% endif %}>{% include "panel/icons/key.svg" %}{% translate "API tokens" %}</a>
 {% endif %}
+{% can "audit.view" as can_view_audit %}{% if can_view_audit %}
+  <a class="nav-link" href="{% url 'audit_list' %}"{% if nav_section == "audit" %} aria-current="page"{% endif %}>{% include "panel/icons/info.svg" %}{% translate "Audit" %}</a>
+{% endif %}

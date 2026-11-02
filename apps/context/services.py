@@ -3,9 +3,12 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.access.policy import can, require
+from apps.audit.metadata import changed_fields, status_transition
+from apps.audit.services import record
 from apps.context.models import Decision, Rule, RuleRevision
 
 
+@transaction.atomic
 def create_rule(*, user, title, content, order=0, client=None, project=None):
     if client and project:
         raise ValidationError("A rule cannot belong to both a client and a project.")
@@ -18,7 +21,7 @@ def create_rule(*, user, title, content, order=0, client=None, project=None):
         if project is None or can(user, "project.approve", project)
         else Rule.Status.PROPOSED
     )
-    return Rule.objects.create(
+    rule = Rule.objects.create(
         author=user,
         title=title,
         content=content,
@@ -27,10 +30,26 @@ def create_rule(*, user, title, content, order=0, client=None, project=None):
         project=project,
         status=status,
     )
+    record(
+        "rule.create",
+        actor=user,
+        obj=rule,
+        project=project,
+        metadata={"status": status},
+    )
+    return rule
 
 
+@transaction.atomic
 def update_rule(rule, *, user, title, content, order=None):
     require(user, "rule.edit", rule)
+    fields = []
+    if rule.title != title:
+        fields.append("title")
+    if rule.content != content:
+        fields.append("content")
+    if order is not None and rule.order != order:
+        fields.append("order")
     changed = rule.title != title or rule.content != content
     if rule.status == Rule.Status.ACTIVE and changed:
         RuleRevision.objects.create(
@@ -46,9 +65,16 @@ def update_rule(rule, *, user, title, content, order=None):
     if order is not None:
         rule.order = order
     rule.save(update_fields=["title", "content", "order", "version", "updated_at"])
+    record(
+        "rule.update",
+        actor=user,
+        obj=rule,
+        metadata={**changed_fields(*fields), "version": rule.version},
+    )
     return rule
 
 
+@transaction.atomic
 def set_rule_status(rule, status, *, user):
     require(user, "rule.change_status", rule)
     transitions = {
@@ -58,8 +84,15 @@ def set_rule_status(rule, status, *, user):
     }
     if status not in transitions[rule.status]:
         raise ValidationError("Invalid rule status transition.")
+    previous_status = rule.status
     rule.status = status
     rule.save(update_fields=["status", "updated_at"])
+    record(
+        "rule.approve" if status == Rule.Status.ACTIVE else "rule.archive",
+        actor=user,
+        obj=rule,
+        metadata=status_transition(previous_status, status),
+    )
     return rule
 
 
@@ -98,10 +131,17 @@ def create_decision(
             supersedes=supersedes,
         )
         if status == Decision.Status.APPROVED:
-            _retire_superseded(decision)
+            _retire_superseded(decision, user=user)
+        record(
+            "decision.create",
+            actor=user,
+            obj=decision,
+            metadata={"status": status},
+        )
     return decision
 
 
+@transaction.atomic
 def update_decision(
     decision, *, user, text, reason, origin, decided_on, supersedes=None
 ):
@@ -113,6 +153,21 @@ def update_decision(
         raise ValidationError(
             "Only an approved decision of this project can be superseded."
         )
+    fields = [
+        field
+        for field, current, new in (
+            ("text", decision.text, text),
+            ("reason", decision.reason, reason),
+            ("origin", decision.origin, origin),
+            ("decided_on", decision.decided_on, decided_on),
+            (
+                "supersedes",
+                decision.supersedes_id,
+                supersedes.pk if supersedes else None,
+            ),
+        )
+        if current != new
+    ]
     decision.text = text
     decision.reason = reason
     decision.origin = origin
@@ -128,10 +183,16 @@ def update_decision(
             "updated_at",
         ]
     )
+    record(
+        "decision.update",
+        actor=user,
+        obj=decision,
+        metadata=changed_fields(*fields),
+    )
     return decision
 
 
-def _retire_superseded(decision):
+def _retire_superseded(decision, *, user):
     """Mark the decision this one replaces as superseded; call inside a transaction."""
     if not decision.supersedes_id:
         return
@@ -145,6 +206,15 @@ def _retire_superseded(decision):
         )
     old_decision.status = Decision.Status.SUPERSEDED
     old_decision.save(update_fields=["status", "updated_at"])
+    record(
+        "decision.supersede",
+        actor=user,
+        obj=old_decision,
+        metadata={
+            **status_transition(Decision.Status.APPROVED, Decision.Status.SUPERSEDED),
+            "superseded_by": decision.pk,
+        },
+    )
 
 
 @transaction.atomic
@@ -153,9 +223,16 @@ def approve_decision(decision, *, user):
     decision = Decision.objects.select_for_update().get(pk=decision.pk)
     if decision.status != Decision.Status.PROPOSED:
         raise ValidationError("Only proposed decisions can be approved.")
-    _retire_superseded(decision)
+    _retire_superseded(decision, user=user)
+    previous_status = decision.status
     decision.status = Decision.Status.APPROVED
     decision.save(update_fields=["status", "updated_at"])
+    record(
+        "decision.approve",
+        actor=user,
+        obj=decision,
+        metadata=status_transition(previous_status, decision.status),
+    )
     return decision
 
 
@@ -165,6 +242,13 @@ def reject_decision(decision, *, user):
     decision = Decision.objects.select_for_update().get(pk=decision.pk)
     if decision.status != Decision.Status.PROPOSED:
         raise ValidationError("Only proposed decisions can be rejected.")
+    previous_status = decision.status
     decision.status = Decision.Status.REJECTED
     decision.save(update_fields=["status", "updated_at"])
+    record(
+        "decision.reject",
+        actor=user,
+        obj=decision,
+        metadata=status_transition(previous_status, decision.status),
+    )
     return decision

@@ -2,6 +2,7 @@ import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 
+from apps.audit.models import AuditEvent
 from apps.context.models import Decision, Rule, RuleRevision
 from apps.context.services import (
     approve_decision,
@@ -9,6 +10,7 @@ from apps.context.services import (
     create_rule,
     reject_decision,
     set_rule_status,
+    update_decision,
     update_rule,
 )
 from apps.projects.models import Client, Membership, Project
@@ -249,3 +251,102 @@ def test_reject_uses_current_state_not_stale_instance(
 
     proposal.refresh_from_db()
     assert proposal.status == Decision.Status.APPROVED
+
+
+def test_rule_writes_are_audited_without_content(admin, project):
+    rule = create_rule(
+        user=admin,
+        project=project,
+        title="Private rule title",
+        content="Private rule content",
+    )
+    update_rule(
+        rule,
+        user=admin,
+        title="Updated private title",
+        content="Updated private content",
+        order=2,
+    )
+    set_rule_status(rule, Rule.Status.ARCHIVED, user=admin)
+
+    events = list(AuditEvent.objects.order_by("pk"))
+    assert [event.action for event in events] == [
+        "rule.create",
+        "rule.update",
+        "rule.archive",
+    ]
+    assert events[1].metadata == {
+        "changed_fields": ["content", "order", "title"],
+        "version": 2,
+    }
+    assert events[2].metadata == {
+        "from": Rule.Status.ACTIVE,
+        "to": Rule.Status.ARCHIVED,
+    }
+    assert all(event.actor == admin and event.project == project for event in events)
+    assert all(
+        "Private" not in str(event.metadata)
+        and "Updated private" not in str(event.metadata)
+        for event in events
+    )
+
+
+def test_decision_writes_and_supersession_are_audited_without_content(
+    lead, member, project, lead_membership, member_membership
+):
+    old = create_decision(user=lead, project=project, text="Private old decision")
+    replacement = create_decision(
+        user=member,
+        project=project,
+        text="Private proposed decision",
+        supersedes=old,
+    )
+    update_decision(
+        replacement,
+        user=member,
+        text="Updated private decision",
+        reason="Private reason",
+        origin=Decision.Origin.MEETING,
+        decided_on=replacement.decided_on,
+        supersedes=old,
+    )
+    approve_decision(replacement, user=lead)
+    rejected = create_decision(
+        user=member, project=project, text="Another private decision"
+    )
+    reject_decision(rejected, user=lead)
+
+    events = list(AuditEvent.objects.order_by("pk"))
+    assert [event.action for event in events] == [
+        "decision.create",
+        "decision.create",
+        "decision.update",
+        "decision.supersede",
+        "decision.approve",
+        "decision.create",
+        "decision.reject",
+    ]
+    assert events[2].metadata == {
+        "changed_fields": ["origin", "reason", "text"],
+    }
+    assert events[3].object_id == str(old.pk)
+    assert events[3].metadata == {
+        "from": Decision.Status.APPROVED,
+        "to": Decision.Status.SUPERSEDED,
+        "superseded_by": replacement.pk,
+    }
+    assert events[4].object_id == str(replacement.pk)
+    assert events[4].metadata == {
+        "from": Decision.Status.PROPOSED,
+        "to": Decision.Status.APPROVED,
+    }
+    assert events[6].metadata == {
+        "from": Decision.Status.PROPOSED,
+        "to": Decision.Status.REJECTED,
+    }
+    assert all(event.project == project for event in events)
+    assert all(
+        "Private" not in str(event.metadata)
+        and "Updated private" not in str(event.metadata)
+        for event in events
+    )
