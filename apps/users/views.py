@@ -82,9 +82,9 @@ class UserUpdateView(PermissionRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         changed = changed_fields(*form.changed_data)
-        messages.success(self.request, _("User updated."))
         response = super().form_valid(form)
         record("user.update", obj=self.object, metadata=changed)
+        messages.success(self.request, _("User updated."))
         return response
 
 

@@ -38,6 +38,13 @@
               <div class="menu-separator"></div>
                 <a class="menu-item" href="{% url 'password_change' %}" role="menuitem">{% include "panel/icons/key.svg" %}{% translate "Change password" %}</a>
                 {% can "tokens.manage_own" as can_manage_own_tokens %}{% if can_manage_own_tokens %}<a class="menu-item" href="{% url 'token_list' %}" role="menuitem">{% include "panel/icons/key.svg" %}{% translate "API tokens" %}</a>{% endif %}
+              {% can "search.view_status" as can_view_search_status %}{% if can_view_search_status %}
+              <div class="menu-separator"></div>
+              <div class="flex items-center justify-between gap-2 px-2.5 py-2 text-sm text-fg">
+                <span>{% translate "Search engine" %}</span>
+                <span aria-live="polite" hx-get="{% url 'search_engine_status' %}" hx-trigger="toggle[target.open] from:closest details"><span class="text-fg-muted">{% translate "Checking…" %}</span></span>
+              </div>
+              {% endif %}
               <div class="menu-separator"></div>
               <p class="menu-label">{% translate "Language" %}</p>
               {% include "panel/_language_options.html" %}

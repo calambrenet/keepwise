@@ -3,6 +3,7 @@ from datetime import date
 import pytest
 from django.urls import reverse
 
+from apps.audit.models import AuditEvent
 from apps.context.models import Decision, Rule
 from apps.context.services import create_decision, create_rule
 from apps.projects.forms import ProjectForm
@@ -245,3 +246,24 @@ def test_repeated_status_actions_show_error_instead_of_500(client, lead, project
     decision.refresh_from_db()
     assert rule.status == Rule.Status.ACTIVE
     assert decision.status == Decision.Status.APPROVED
+
+
+@pytest.mark.django_db
+def test_decision_edit_records_changed_fields(client, member, project):
+    Membership.objects.create(user=member, project=project)
+    decision = create_decision(user=member, project=project, text="Original")
+    client.force_login(member)
+
+    response = client.post(
+        reverse("decision_edit", args=[decision.pk]),
+        {
+            "text": "Edited",
+            "reason": decision.reason,
+            "origin": decision.origin,
+            "decided_on": decision.decided_on.isoformat(),
+        },
+    )
+
+    assert response.status_code == 302
+    event = AuditEvent.objects.get(action="decision.update")
+    assert event.metadata == {"changed_fields": ["text"]}

@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -7,6 +8,12 @@ class Client(models.Model):
     name = models.CharField(_("name"), max_length=150, unique=True)
     slug = models.SlugField(_("slug"), max_length=150, unique=True)
     description = models.TextField(_("description"), blank=True)
+    search_collections = ArrayField(
+        models.CharField(max_length=150),
+        default=list,
+        blank=True,
+        verbose_name=_("search collections"),
+    )
     is_active = models.BooleanField(_("active"), default=True)
 
     class Meta:
@@ -40,6 +47,15 @@ class Project(models.Model):
     slug = models.SlugField(_("slug"), max_length=150)
     description = models.TextField(_("description"), blank=True)
     stack = models.TextField(_("stack"), blank=True)
+    search_collections = ArrayField(
+        models.CharField(max_length=150),
+        default=list,
+        blank=True,
+        verbose_name=_("search collections"),
+    )
+    ingestion_target = models.CharField(
+        _("ingestion target"), max_length=255, blank=True
+    )
     is_active = models.BooleanField(_("active"), default=True)
 
     objects = ProjectQuerySet.as_manager()

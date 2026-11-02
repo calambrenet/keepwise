@@ -148,6 +148,7 @@ def test_policy_matrix_covers_every_action_and_scope(policy_data):
         "projects.create",
         "rules.manage_shared",
         "audit.view",
+        "search.view_status",
     ):
         matrix.append((action, None, admin_only))
 

@@ -4,6 +4,7 @@
     <h2 class="card-title flex items-center gap-2"><span class="text-fg-muted">{% include "panel/icons/users.svg" %}</span>{% translate "Members" %}</h2>
     <span class="badge badge-neutral tabular-nums">{{ memberships|length }}</span>
   </div>
+  {% if action_message %}<div class="alert alert-success" role="status">{{ action_message }}</div>{% endif %}
   {% if memberships %}
     <ul class="divide-y divide-border">
       {% for membership in memberships %}

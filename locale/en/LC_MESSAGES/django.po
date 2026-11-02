@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 10:48+0100\n"
+"POT-Creation-Date: 2026-11-02 16:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -92,8 +92,8 @@ msgid "object"
 msgstr ""
 
 #: apps/audit/models.py:54 apps/context/models.py:49 apps/context/models.py:131
-#: apps/projects/models.py:48 apps/projects/models.py:80
-#: apps/projects/models.py:132
+#: apps/projects/models.py:64 apps/projects/models.py:96
+#: apps/projects/models.py:148
 #: apps/projects/templates/projects/project_form.html:25
 #: apps/projects/templates/projects/project_form.html:27
 #: apps/projects/templates/projects/project_form.html:65
@@ -120,7 +120,7 @@ msgstr ""
 msgid "audit events"
 msgstr "audit events"
 
-#: apps/audit/models.py:77
+#: apps/audit/models.py:79
 msgid "Audit events are append-only."
 msgstr "Audit events are append-only."
 
@@ -155,6 +155,8 @@ msgstr "Audit"
 #: apps/projects/templates/projects/project_detail.html:3
 #: apps/projects/templates/projects/project_form.html:3
 #: apps/projects/templates/projects/project_list.html:3
+#: apps/search/templates/search/client_sources.html:3
+#: apps/search/templates/search/project_sources.html:3
 #: apps/tokens/templates/tokens/token_created.html:3
 #: apps/tokens/templates/tokens/token_form.html:3
 #: apps/tokens/templates/tokens/token_list.html:3
@@ -279,8 +281,8 @@ msgstr ""
 msgid "Archived"
 msgstr ""
 
-#: apps/context/models.py:41 apps/projects/models.py:13
-#: apps/projects/models.py:37
+#: apps/context/models.py:41 apps/projects/models.py:20
+#: apps/projects/models.py:44
 #: apps/projects/templates/projects/project_form.html:25
 #: apps/projects/templates/projects/project_form.html:27
 #: apps/projects/templates/projects/project_form.html:65
@@ -475,9 +477,11 @@ msgstr ""
 #: apps/context/templates/context/project_context_preview.html:4
 #: apps/context/templates/context/rule_detail.html:4
 #: apps/context/templates/context/rule_form.html:4
-#: apps/projects/templates/projects/client_form.html:4
+#: apps/projects/templates/projects/client_form.html:5
 #: apps/projects/templates/projects/project_detail.html:4
 #: apps/projects/templates/projects/project_form.html:5
+#: apps/search/templates/search/client_sources.html:4
+#: apps/search/templates/search/project_sources.html:4
 #: apps/tokens/templates/tokens/token_created.html:4
 #: apps/tokens/templates/tokens/token_form.html:4
 #: apps/tokens/templates/tokens/token_list.html:4
@@ -546,7 +550,7 @@ msgid "Edit decision"
 msgstr ""
 
 #: apps/context/templates/context/decision_form.html:4
-#: apps/projects/templates/projects/client_form.html:4
+#: apps/projects/templates/projects/client_form.html:5
 #: apps/projects/templates/projects/project_form.html:7
 #: apps/users/templates/users/team_form.html:4
 #: apps/users/templates/users/user_form.html:4
@@ -556,8 +560,10 @@ msgstr ""
 #: apps/context/templates/context/decision_form.html:7
 #: apps/context/templates/context/rule_form.html:7
 #: apps/panel/templates/registration/password_change_form.html:11
-#: apps/projects/templates/projects/client_form.html:11
+#: apps/projects/templates/projects/client_form.html:12
 #: apps/projects/templates/projects/project_form.html:17
+#: apps/search/templates/search/client_sources.html:13
+#: apps/search/templates/search/project_sources.html:13
 #: apps/tokens/templates/tokens/token_form.html:9
 #: apps/tokens/templates/tokens/token_revoke_confirm.html:8
 #: apps/users/templates/users/team_confirm_delete.html:14
@@ -568,8 +574,10 @@ msgstr ""
 
 #: apps/context/templates/context/decision_form.html:7
 #: apps/context/templates/context/rule_form.html:7
-#: apps/projects/templates/projects/client_form.html:12
+#: apps/projects/templates/projects/client_form.html:13
 #: apps/projects/templates/projects/project_form.html:18
+#: apps/search/templates/search/client_sources.html:14
+#: apps/search/templates/search/project_sources.html:14
 #: apps/users/templates/users/team_form.html:12
 #: apps/users/templates/users/user_form.html:13
 msgid "Save changes"
@@ -581,6 +589,7 @@ msgstr ""
 #: apps/projects/templates/projects/project_form.html:6
 #: apps/projects/templates/projects/project_list.html:3
 #: apps/projects/templates/projects/project_list.html:4
+#: apps/search/templates/search/project_sources.html:4
 #: apps/users/templates/users/user_form.html:37
 msgid "Projects"
 msgstr ""
@@ -719,20 +728,20 @@ msgstr ""
 msgid "Decision recorded."
 msgstr ""
 
-#: apps/context/views.py:236
+#: apps/context/views.py:237
 msgid "Decision updated."
 msgstr ""
 
-#: apps/context/views.py:252
+#: apps/context/views.py:253
 msgid "Decision approved."
 msgstr ""
 
-#: apps/context/views.py:255
+#: apps/context/views.py:256
 msgid "Decision rejected."
 msgstr ""
 
-#: apps/organization/models.py:6 apps/projects/models.py:7
-#: apps/projects/models.py:39 apps/tokens/models.py:23 apps/users/models.py:39
+#: apps/organization/models.py:6 apps/projects/models.py:8
+#: apps/projects/models.py:46 apps/tokens/models.py:23 apps/users/models.py:39
 msgid "name"
 msgstr ""
 
@@ -742,7 +751,7 @@ msgstr ""
 
 #: apps/panel/templates/panel/_language_options.html:4
 #: apps/panel/templates/panel/auth_base.html:13
-#: apps/panel/templates/panel/base.html:42
+#: apps/panel/templates/panel/base.html:49
 msgid "Language"
 msgstr ""
 
@@ -753,9 +762,10 @@ msgid "Home"
 msgstr ""
 
 #: apps/panel/templates/panel/_nav_links.html:7
-#: apps/projects/templates/projects/client_form.html:4
+#: apps/projects/templates/projects/client_form.html:5
 #: apps/projects/templates/projects/client_list.html:3
 #: apps/projects/templates/projects/client_list.html:4
+#: apps/search/templates/search/client_sources.html:4
 msgid "Clients"
 msgstr ""
 
@@ -809,7 +819,7 @@ msgid "Your company's memory, available to any AI."
 msgstr ""
 
 #: apps/panel/templates/panel/base.html:22
-#: apps/panel/templates/panel/base.html:53
+#: apps/panel/templates/panel/base.html:60
 msgid "Main navigation"
 msgstr ""
 
@@ -824,11 +834,19 @@ msgstr ""
 msgid "Change password"
 msgstr ""
 
-#: apps/panel/templates/panel/base.html:47
+#: apps/panel/templates/panel/base.html:44
+msgid "Search engine"
+msgstr "Search engine"
+
+#: apps/panel/templates/panel/base.html:45
+msgid "Checking…"
+msgstr "Checking…"
+
+#: apps/panel/templates/panel/base.html:54
 msgid "Sign out"
 msgstr ""
 
-#: apps/panel/templates/panel/base.html:52
+#: apps/panel/templates/panel/base.html:59
 msgid "Open navigation"
 msgstr ""
 
@@ -1008,68 +1026,76 @@ msgstr ""
 msgid "A repository with this remote already exists."
 msgstr ""
 
-#: apps/projects/models.py:8 apps/projects/models.py:40
+#: apps/projects/models.py:9 apps/projects/models.py:47
 msgid "slug"
 msgstr ""
 
-#: apps/projects/models.py:9 apps/projects/models.py:41
+#: apps/projects/models.py:10 apps/projects/models.py:48
 msgid "description"
 msgstr ""
 
-#: apps/projects/models.py:10 apps/projects/models.py:43
+#: apps/projects/models.py:15 apps/projects/models.py:54
+msgid "search collections"
+msgstr ""
+
+#: apps/projects/models.py:17 apps/projects/models.py:59
 msgid "active"
 msgstr ""
 
-#: apps/projects/models.py:14
+#: apps/projects/models.py:21
 msgid "clients"
 msgstr ""
 
-#: apps/projects/models.py:42
+#: apps/projects/models.py:49
 msgid "stack"
 msgstr ""
 
-#: apps/projects/models.py:49
+#: apps/projects/models.py:57
+msgid "ingestion target"
+msgstr ""
+
+#: apps/projects/models.py:65
 msgid "projects"
 msgstr ""
 
-#: apps/projects/models.py:67 apps/projects/templates/projects/_members.html:20
+#: apps/projects/models.py:83 apps/projects/templates/projects/_members.html:21
 msgid "Lead"
 msgstr ""
 
-#: apps/projects/models.py:68 apps/projects/templates/projects/_members.html:21
+#: apps/projects/models.py:84 apps/projects/templates/projects/_members.html:22
 #: apps/users/models.py:13 apps/users/templates/users/user_form.html:74
 msgid "Member"
 msgstr ""
 
-#: apps/projects/models.py:74 apps/tokens/models.py:21 apps/users/models.py:27
+#: apps/projects/models.py:90 apps/tokens/models.py:21 apps/users/models.py:27
 msgid "user"
 msgstr ""
 
-#: apps/projects/models.py:83 apps/users/models.py:18
+#: apps/projects/models.py:99 apps/users/models.py:18
 msgid "role"
 msgstr ""
 
-#: apps/projects/models.py:87
+#: apps/projects/models.py:103
 msgid "membership"
 msgstr ""
 
-#: apps/projects/models.py:88
+#: apps/projects/models.py:104
 msgid "memberships"
 msgstr ""
 
-#: apps/projects/models.py:134
+#: apps/projects/models.py:150
 msgid "URL"
 msgstr ""
 
-#: apps/projects/models.py:137
+#: apps/projects/models.py:153
 msgid "default branch"
 msgstr ""
 
-#: apps/projects/models.py:143
+#: apps/projects/models.py:159
 msgid "repository"
 msgstr ""
 
-#: apps/projects/models.py:144
+#: apps/projects/models.py:160
 msgid "repositories"
 msgstr ""
 
@@ -1079,25 +1105,25 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
-#: apps/projects/templates/projects/_members.html:19
+#: apps/projects/templates/projects/_members.html:20
 #, python-format
 msgid "Project role of %(email)s"
 msgstr ""
 
-#: apps/projects/templates/projects/_members.html:23
+#: apps/projects/templates/projects/_members.html:24
 msgid "Change role"
 msgstr ""
 
-#: apps/projects/templates/projects/_members.html:27
-#: apps/projects/templates/projects/_repositories.html:18
+#: apps/projects/templates/projects/_members.html:28
+#: apps/projects/templates/projects/_repositories.html:19
 msgid "Remove"
 msgstr ""
 
-#: apps/projects/templates/projects/_members.html:36
+#: apps/projects/templates/projects/_members.html:37
 msgid "No members yet."
 msgstr ""
 
-#: apps/projects/templates/projects/_members.html:45
+#: apps/projects/templates/projects/_members.html:46
 msgid "Add member"
 msgstr ""
 
@@ -1106,30 +1132,41 @@ msgstr ""
 msgid "Repositories"
 msgstr ""
 
-#: apps/projects/templates/projects/_repositories.html:13
+#: apps/projects/templates/projects/_repositories.html:14
 msgid "Default branch"
 msgstr ""
 
-#: apps/projects/templates/projects/_repositories.html:25
+#: apps/projects/templates/projects/_repositories.html:26
 msgid "No repositories yet."
 msgstr ""
 
-#: apps/projects/templates/projects/_repositories.html:34
+#: apps/projects/templates/projects/_repositories.html:35
 msgid "Add"
 msgstr ""
 
 #: apps/projects/templates/projects/client_form.html:3
-#: apps/projects/templates/projects/client_form.html:5
+#: apps/projects/templates/projects/client_form.html:6
 msgid "Edit client"
 msgstr ""
 
 #: apps/projects/templates/projects/client_form.html:3
-#: apps/projects/templates/projects/client_form.html:5
-#: apps/projects/templates/projects/client_form.html:12
+#: apps/projects/templates/projects/client_form.html:6
+#: apps/projects/templates/projects/client_form.html:13
 #: apps/projects/templates/projects/client_list.html:6
 #: apps/projects/templates/projects/client_list.html:45
 msgid "Create client"
 msgstr ""
+
+#: apps/projects/templates/projects/client_form.html:4
+#: apps/projects/templates/projects/project_detail.html:24
+#: apps/search/templates/search/client_sources.html:3
+#: apps/search/templates/search/client_sources.html:4
+#: apps/search/templates/search/project_sources.html:3
+#: apps/search/templates/search/project_sources.html:4
+#, fuzzy
+#| msgid "All sources"
+msgid "Search sources"
+msgstr "All sources"
 
 #: apps/projects/templates/projects/client_list.html:5
 msgid "Companies you work for. Each client groups its projects."
@@ -1183,6 +1220,29 @@ msgstr ""
 #: apps/projects/templates/projects/project_detail.html:18
 #: apps/projects/templates/projects/project_form.html:37
 msgid "Description"
+msgstr ""
+
+#: apps/projects/templates/projects/project_detail.html:25
+#, fuzzy
+#| msgid "All sources"
+msgid "Manage sources"
+msgstr "All sources"
+
+#: apps/projects/templates/projects/project_detail.html:31
+msgid "No document sets are linked to this project or its client."
+msgstr ""
+
+#: apps/projects/templates/projects/project_detail.html:33
+msgid "Ingestion target"
+msgstr ""
+
+#: apps/projects/templates/projects/project_detail.html:33
+msgid "Configured"
+msgstr ""
+
+#: apps/projects/templates/projects/project_detail.html:33
+#: apps/search/templates/search/_engine_status.html:5
+msgid "Not configured"
 msgstr ""
 
 #: apps/projects/templates/projects/project_form.html:24
@@ -1248,6 +1308,111 @@ msgstr ""
 #: apps/projects/templates/projects/project_list.html:42
 msgid "Create a project and add the people who work on it."
 msgstr ""
+
+#: apps/projects/views.py:48
+msgid "Client created."
+msgstr ""
+
+#: apps/projects/views.py:64
+msgid "Client updated."
+msgstr ""
+
+#: apps/projects/views.py:147
+#, fuzzy
+#| msgid "Project"
+msgid "Project created."
+msgstr "Project"
+
+#: apps/projects/views.py:171
+#, fuzzy
+#| msgid "Project"
+msgid "Project updated."
+msgstr "Project"
+
+#: apps/projects/views.py:258
+msgid "Member added."
+msgstr ""
+
+#: apps/projects/views.py:280
+msgid "Member role updated."
+msgstr ""
+
+#: apps/projects/views.py:304
+msgid "Member removed."
+msgstr ""
+
+#: apps/projects/views.py:327
+msgid "Repository added."
+msgstr ""
+
+#: apps/projects/views.py:341
+msgid "Repository removed."
+msgstr ""
+
+#: apps/search/forms.py:10
+#, python-format
+msgid "%(name)s (not listed by Onyx)"
+msgstr ""
+
+#: apps/search/forms.py:19 apps/search/forms.py:32
+msgid "Document sets"
+msgstr ""
+
+#: apps/search/forms.py:37
+msgid "Ingestion target (cc-pair ID)"
+msgstr ""
+
+#: apps/search/forms.py:39
+msgid "The Onyx connector-credential pair that receives project documents."
+msgstr ""
+
+#: apps/search/templates/search/_engine_status.html:3
+msgid "Connected"
+msgstr "Connected"
+
+#: apps/search/templates/search/_engine_status.html:7
+msgid "Credentials rejected"
+msgstr "Credentials rejected"
+
+#: apps/search/templates/search/_engine_status.html:9
+msgid "Not responding"
+msgstr "Not responding"
+
+#: apps/search/templates/search/_engine_status.html:11
+msgid "Cannot connect"
+msgstr "Cannot connect"
+
+#: apps/search/templates/search/_engine_status.html:13
+msgid "Error"
+msgstr "Error"
+
+#: apps/search/templates/search/client_sources.html:5
+msgid "Client search sources"
+msgstr ""
+
+#: apps/search/templates/search/client_sources.html:6
+msgid "Choose the Onyx document sets available to projects for this client."
+msgstr ""
+
+#: apps/search/templates/search/client_sources.html:8
+#: apps/search/templates/search/project_sources.html:8
+msgid ""
+"Onyx is unavailable. These settings are read-only until the search engine is "
+"available."
+msgstr ""
+
+#: apps/search/templates/search/project_sources.html:5
+msgid "Project search sources"
+msgstr ""
+
+#: apps/search/templates/search/project_sources.html:6
+msgid ""
+"Choose the Onyx document sets for this project and its ingestion target."
+msgstr ""
+
+#: apps/search/views.py:55
+msgid "Search sources saved."
+msgstr "Search sources saved."
 
 #: apps/tokens/forms.py:13 apps/tokens/templates/tokens/token_list.html:16
 msgid "Scope"
@@ -1494,6 +1659,18 @@ msgstr ""
 msgid "At least one active administrator is required."
 msgstr ""
 
+#: apps/users/team_views.py:37
+msgid "Team created."
+msgstr ""
+
+#: apps/users/team_views.py:53
+msgid "Team updated."
+msgstr ""
+
+#: apps/users/team_views.py:67
+msgid "Team deleted."
+msgstr ""
+
 #: apps/users/templates/users/_user_row.html:19
 msgid "Resend invitation"
 msgstr ""
@@ -1647,36 +1824,36 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-#: apps/users/views.py:55
+#: apps/users/views.py:57
 msgid ""
 "User created, but the invitation could not be sent. Resend it from the user "
 "list."
 msgstr ""
 
-#: apps/users/views.py:60
+#: apps/users/views.py:62
 msgid "User created and invitation sent."
 msgstr ""
 
-#: apps/users/views.py:83
+#: apps/users/views.py:87
 msgid "User updated."
 msgstr ""
 
-#: apps/users/views.py:98
+#: apps/users/views.py:100
 msgid "User deactivated."
 msgstr ""
 
-#: apps/users/views.py:98
+#: apps/users/views.py:100
 msgid "User activated."
 msgstr ""
 
-#: apps/users/views.py:142
+#: apps/users/views.py:144
 msgid "Invitation sent."
 msgstr ""
 
-#: keepwise/settings/base.py:101
+#: keepwise/settings/base.py:108
 msgid "Spanish"
 msgstr ""
 
-#: keepwise/settings/base.py:101
+#: keepwise/settings/base.py:108
 msgid "English"
 msgstr ""

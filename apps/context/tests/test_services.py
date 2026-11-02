@@ -350,3 +350,15 @@ def test_decision_writes_and_supersession_are_audited_without_content(
         and "Updated private" not in str(event.metadata)
         for event in events
     )
+
+
+def test_rule_status_transition_uses_current_database_status(
+    lead, member, project, lead_membership, member_membership
+):
+    rule = create_rule(user=member, project=project, title="Rule", content="")
+    stale = Rule.objects.get(pk=rule.pk)
+    set_rule_status(rule, Rule.Status.ARCHIVED, user=lead)
+
+    with pytest.raises(ValidationError):
+        set_rule_status(stale, Rule.Status.ACTIVE, user=lead)
+    assert Rule.objects.get(pk=rule.pk).status == Rule.Status.ARCHIVED

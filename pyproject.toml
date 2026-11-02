@@ -1,5 +1,5 @@
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "keepwise.settings.development"
+addopts = "--ds=keepwise.settings.test"
 testpaths = ["tests", "apps"]
 
 [tool.ruff]

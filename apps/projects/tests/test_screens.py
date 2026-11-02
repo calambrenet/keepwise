@@ -31,9 +31,12 @@ def test_admin_creates_client(client, admin):
             "description": "Cliente de prueba",
             "is_active": "on",
         },
+        follow=True,
+        HTTP_ACCEPT_LANGUAGE="en",
     )
 
-    assert response.status_code == 302
+    assert response.status_code == 200
+    assert "Client created." in response.content.decode()
     created = Client.objects.get(slug="cliente-x")
     assert created.name == "Cliente X"
     assert created.is_active
@@ -49,6 +52,7 @@ def test_duplicate_client_slug_shows_form_error(client, admin, client_record):
 
     assert response.status_code == 200
     assert response.context["form"].errors["slug"]
+    assert "Client created." not in response.content.decode()
 
 
 def test_admin_creates_project_at_full_slug_url(client, admin, client_record):
@@ -64,13 +68,15 @@ def test_admin_creates_project_at_full_slug_url(client, admin, client_record):
             "stack": "Django",
             "is_active": "on",
         },
+        follow=True,
+        HTTP_ACCEPT_LANGUAGE="en",
     )
 
     Project.objects.get(slug="app-gestion")
     expected_url = reverse("project_detail", args=["cliente-x", "app-gestion"])
-    assert response.status_code == 302
-    assert response.url == expected_url
-    assert client.get(expected_url).status_code == 200
+    assert response.status_code == 200
+    assert response.redirect_chain[-1][0] == expected_url
+    assert "Project created." in response.content.decode()
 
 
 def test_duplicate_project_slug_shows_form_error(client, admin, project):
@@ -89,6 +95,7 @@ def test_duplicate_project_slug_shows_form_error(client, admin, project):
     assert response.status_code == 200
     assert response.context["form"].errors
     assert Project.objects.count() == 1
+    assert "Project created." not in response.content.decode()
 
 
 def test_client_slug_is_not_editable(client, admin, client_record):
@@ -104,9 +111,12 @@ def test_client_slug_is_not_editable(client, admin, client_record):
             "description": "",
             "is_active": "on",
         },
+        follow=True,
+        HTTP_ACCEPT_LANGUAGE="en",
     )
 
-    assert response.status_code == 302
+    assert response.status_code == 200
+    assert "Client updated." in response.content.decode()
     client_record.refresh_from_db()
     assert client_record.name == "Cliente renombrado"
     assert client_record.slug == "cliente-x"
@@ -128,9 +138,12 @@ def test_project_slug_is_not_editable(client, admin, project):
             "stack": "",
             "is_active": "on",
         },
+        follow=True,
+        HTTP_ACCEPT_LANGUAGE="en",
     )
 
-    assert response.status_code == 302
+    assert response.status_code == 200
+    assert "Project updated." in response.content.decode()
     project.refresh_from_db()
     assert project.name == "Proyecto renombrado"
     assert project.slug == "app-gestion"

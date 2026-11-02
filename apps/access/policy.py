@@ -148,6 +148,7 @@ ACTIONS = {
     "tokens.manage_own": ("write", lambda user, obj: True),
     "tokens.manage_all": ("write", _is_admin),
     "audit.view": ("read", _is_admin),
+    "search.view_status": ("read", _is_admin),
     "token.revoke": (
         "write",
         lambda user, token: (

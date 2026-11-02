@@ -8,6 +8,9 @@ from django.views.decorators.http import require_GET
 from apps.audit.metadata import changed_fields, returned_ids, status_transition, version
 from apps.audit.models import AuditEvent
 from apps.audit.services import record
+from apps.tokens.authentication import token_required
+from apps.tokens.models import PersonalAccessToken
+from apps.tokens.services import create_token
 
 User = get_user_model()
 
@@ -46,7 +49,15 @@ def _denied_view(request):
     raise PermissionDenied
 
 
-urlpatterns = [path("audit-test-denied/", _denied_view)]
+@token_required("read")
+def _token_denied_view(request):
+    raise PermissionDenied
+
+
+urlpatterns = [
+    path("audit-test-denied/", _denied_view),
+    path("audit-test-token-denied/", _token_denied_view),
+]
 
 
 @pytest.mark.django_db
@@ -86,3 +97,21 @@ def test_metadata_helpers_only_include_names_and_identifiers():
     }
     assert version(3) == {"version": 3}
     assert returned_ids(1, "2") == {"returned_ids": ["1", "2"]}
+
+
+@pytest.mark.django_db
+@override_settings(ROOT_URLCONF=__name__)
+def test_token_permission_denial_is_recorded_once_as_api_request(client):
+    user = User.objects.create_user(email="actor@example.com")
+    _, raw = create_token(user, "CI", PersonalAccessToken.Scope.READ, 90)
+
+    response = client.get(
+        "/audit-test-token-denied/", HTTP_AUTHORIZATION=f"Bearer {raw}"
+    )
+
+    assert response.status_code == 403
+    assert not AuditEvent.objects.filter(action="access.denied").exists()
+    event = AuditEvent.objects.get(action="api.request")
+    assert event.actor == user
+    assert event.outcome == AuditEvent.Outcome.DENIED
+    assert event.source == AuditEvent.Source.API

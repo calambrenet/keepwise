@@ -1,7 +1,9 @@
+from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext as _
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from apps.access.mixins import PermissionRequiredMixin
@@ -32,6 +34,7 @@ class TeamCreateView(PermissionRequiredMixin, CreateView):
         record(
             "team.create", obj=self.object, metadata=changed_fields(*form.changed_data)
         )
+        messages.success(self.request, _("Team created."))
         return response
 
 
@@ -47,6 +50,7 @@ class TeamUpdateView(PermissionRequiredMixin, UpdateView):
         changed = changed_fields(*form.changed_data)
         response = super().form_valid(form)
         record("team.update", obj=self.object, metadata=changed)
+        messages.success(self.request, _("Team updated."))
         return response
 
 
@@ -59,4 +63,6 @@ class TeamDeleteView(PermissionRequiredMixin, DeleteView):
 
     def form_valid(self, form):
         record("team.delete", obj=self.object)
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        messages.success(self.request, _("Team deleted."))
+        return response

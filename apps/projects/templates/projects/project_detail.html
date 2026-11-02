@@ -18,6 +18,21 @@
       <div class="sm:col-span-2"><dt class="text-[0.8125rem] font-medium text-fg-muted">{% translate "Description" %}</dt><dd class="mt-1 max-w-3xl leading-relaxed whitespace-pre-line">{{ project.description|default:"—" }}</dd></div>
     </dl>
   </section>
+  {% can "project.edit" project as can_edit_project %}
+  <section class="card mb-6">
+    <div class="card-header flex flex-wrap items-center justify-between gap-3">
+      <h2 class="card-title">{% translate "Search sources" %}</h2>
+      {% if can_edit_project %}<a class="btn btn-secondary btn-sm" href="{% url 'project_search_sources' project.client.slug project.slug %}">{% translate "Manage sources" %}</a>{% endif %}
+    </div>
+    <div class="card-body space-y-3">
+      {% if effective_search_collections %}
+        <ul class="list-inside list-disc space-y-1">{% for collection in effective_search_collections %}<li>{{ collection }}</li>{% endfor %}</ul>
+      {% else %}
+        <p class="text-sm text-fg-muted">{% translate "No document sets are linked to this project or its client." %}</p>
+      {% endif %}
+      <p class="text-sm"><span class="font-medium">{% translate "Ingestion target" %}:</span> {% if has_ingestion_target %}{% translate "Configured" %}{% else %}<span class="text-fg-muted">{% translate "Not configured" %}</span>{% endif %}</p>
+    </div>
+  </section>
   {% project_context_cards project user %}
   <div class="grid items-start gap-6 xl:grid-cols-2">
     {% include "projects/_members.html" %}

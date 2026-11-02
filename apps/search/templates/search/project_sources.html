@@ -1,0 +1,17 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Search sources" %} · {{ object.name }} · {% translate "KeepWise" %}{% endblock %}
+{% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}"><a href="{% url 'project_list' %}">{% translate "Projects" %}</a>{% include "panel/icons/chevron-right.svg" %}<a href="{% url 'project_detail' object.client.slug object.slug %}">{{ object.name }}</a>{% include "panel/icons/chevron-right.svg" %}<span class="text-fg">{% translate "Search sources" %}</span></nav>{% endblock %}
+{% block page_title %}{% translate "Project search sources" %}{% endblock %}
+{% block page_description %}<p class="page-description">{% translate "Choose the Onyx document sets for this project and its ingestion target." %}</p>{% endblock %}
+{% block content %}
+  {% if not engine_available %}<div class="alert alert-warning mb-5" role="status">{% translate "Onyx is unavailable. These settings are read-only until the search engine is available." %}</div>{% endif %}
+  <form class="card max-w-2xl" method="post" novalidate>
+    {% csrf_token %}
+    <div class="card-body">{% include "panel/_form_fields.html" %}</div>
+    <div class="card-footer">
+      <a class="btn btn-ghost" href="{% url 'project_detail' object.client.slug object.slug %}">{% translate "Cancel" %}</a>
+      {% if engine_available %}<button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button>{% endif %}
+    </div>
+  </form>
+{% endblock %}

@@ -23,7 +23,10 @@ class AuditContextMiddleware:
             reset_context(token)
 
     def process_exception(self, request, exception):
-        if isinstance(exception, PermissionDenied):
+        # Token requests already record the denial as api.request.
+        if isinstance(exception, PermissionDenied) and not hasattr(
+            request, "access_token"
+        ):
             record(
                 "access.denied",
                 outcome=AuditEvent.Outcome.DENIED,

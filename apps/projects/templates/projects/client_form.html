@@ -1,6 +1,7 @@
 {% extends "panel/base.html" %}
 {% load i18n %}
 {% block title %}{% if object %}{% translate "Edit client" %}{% else %}{% translate "Create client" %}{% endif %} · {% translate "KeepWise" %}{% endblock %}
+{% block page_actions %}{% if object %}<a class="btn btn-secondary" href="{% url 'client_search_sources' object.slug %}">{% translate "Search sources" %}</a>{% endif %}{% endblock %}
 {% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}"><a href="{% url 'client_list' %}">{% translate "Clients" %}</a>{% include "panel/icons/chevron-right.svg" %}<span>{% if object %}{{ object.name }}{% else %}{% translate "New" %}{% endif %}</span></nav>{% endblock %}
 {% block page_title %}{% if object %}{% translate "Edit client" %}{% else %}{% translate "Create client" %}{% endif %}{% endblock %}
 {% block content %}

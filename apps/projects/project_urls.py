@@ -11,6 +11,7 @@ from apps.projects.views import (
     RepositoryAddView,
     RepositoryRemoveView,
 )
+from apps.search.views import project_search_sources
 
 urlpatterns = [
     path("", ProjectListView.as_view(), name="project_list"),
@@ -24,6 +25,11 @@ urlpatterns = [
         "<slug:client_slug>/<slug:project_slug>/edit/",
         ProjectUpdateView.as_view(),
         name="project_edit",
+    ),
+    path(
+        "<slug:client_slug>/<slug:project_slug>/search-sources/",
+        project_search_sources,
+        name="project_search_sources",
     ),
     path(
         "<slug:client_slug>/<slug:project_slug>/members/add/",

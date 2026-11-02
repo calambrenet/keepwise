@@ -77,6 +77,9 @@ def update_rule(rule, *, user, title, content, order=None):
 @transaction.atomic
 def set_rule_status(rule, status, *, user):
     require(user, "rule.change_status", rule)
+    rule.refresh_from_db(
+        fields=["status"], from_queryset=Rule.objects.select_for_update()
+    )
     transitions = {
         Rule.Status.PROPOSED: {Rule.Status.ACTIVE, Rule.Status.ARCHIVED},
         Rule.Status.ACTIVE: {Rule.Status.ARCHIVED},

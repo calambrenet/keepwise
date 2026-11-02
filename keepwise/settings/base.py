@@ -16,6 +16,7 @@ CSRF_TRUSTED_ORIGINS = [
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
+    "django.contrib.postgres",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
@@ -28,7 +29,13 @@ INSTALLED_APPS = [
     "apps.access",
     "apps.tokens",
     "apps.audit",
+    "apps.search",
 ]
+
+SEARCH_ENGINE = os.environ.get("SEARCH_ENGINE", "apps.search.onyx.OnyxEngine")
+ONYX_URL = os.environ.get("ONYX_URL", "")
+ONYX_API_KEY = os.environ.get("ONYX_API_KEY", "")
+ONYX_TIMEOUT_SECONDS = int(os.environ.get("ONYX_TIMEOUT_SECONDS", "10"))
 
 AUTH_USER_MODEL = "users.User"
 LOGIN_REDIRECT_URL = "/"

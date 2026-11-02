@@ -1,0 +1,14 @@
+{% load i18n %}
+{% if status == "connected" %}
+  <span class="badge badge-success badge-dot">{% translate "Connected" %}</span>
+{% elif status == "not_configured" %}
+  <span class="badge badge-neutral badge-dot">{% translate "Not configured" %}</span>
+{% elif status == "auth_failed" %}
+  <span class="badge badge-danger badge-dot">{% translate "Credentials rejected" %}</span>
+{% elif status == "timeout" %}
+  <span class="badge badge-warning badge-dot">{% translate "Not responding" %}</span>
+{% elif status == "unreachable" %}
+  <span class="badge badge-danger badge-dot">{% translate "Cannot connect" %}</span>
+{% else %}
+  <span class="badge badge-danger badge-dot">{% translate "Error" %}</span>
+{% endif %}

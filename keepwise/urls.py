@@ -25,6 +25,7 @@ from apps.audit.auth_views import (
     PasswordResetView,
 )
 from apps.panel.views import home
+from apps.search.views import search_engine_status
 from apps.tokens.views import me as token_me
 
 urlpatterns = [
@@ -55,4 +56,5 @@ urlpatterns = [
     path("users/", include("apps.users.urls")),
     path("", include("apps.tokens.urls")),
     path("audit/", include("apps.audit.urls")),
+    path("search/status/", search_engine_status, name="search_engine_status"),
 ]

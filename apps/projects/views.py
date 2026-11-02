@@ -1,7 +1,9 @@
+from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
@@ -17,6 +19,7 @@ from apps.projects.forms import (
     RepositoryForm,
 )
 from apps.projects.models import Client, Membership, Project, Repository
+from apps.search.services import effective_collections
 
 
 class ClientListView(PermissionRequiredMixin, ListView):
@@ -42,6 +45,7 @@ class ClientCreateView(PermissionRequiredMixin, CreateView):
             obj=self.object,
             metadata=changed_fields(*form.changed_data),
         )
+        messages.success(self.request, _("Client created."))
         return response
 
 
@@ -57,6 +61,7 @@ class ClientUpdateView(PermissionRequiredMixin, UpdateView):
         changed = changed_fields(*form.changed_data)
         response = super().form_valid(form)
         record("client.update", obj=self.object, metadata=changed)
+        messages.success(self.request, _("Client updated."))
         return response
 
 
@@ -111,6 +116,8 @@ class ProjectDetailView(DetailView):
             repository_form = RepositoryForm()
         context.update(members_context(self.object, member_form))
         context.update(repositories_context(self.object, repository_form))
+        context["effective_search_collections"] = effective_collections(self.object)
+        context["has_ingestion_target"] = bool(self.object.ingestion_target)
         return context
 
 
@@ -137,6 +144,7 @@ class ProjectCreateView(PermissionRequiredMixin, ProjectFormContextMixin, Create
             obj=self.object,
             metadata=changed_fields(*form.changed_data),
         )
+        messages.success(self.request, _("Project created."))
         return response
 
     def get_success_url(self):
@@ -160,6 +168,7 @@ class ProjectUpdateView(PermissionRequiredMixin, ProjectFormContextMixin, Update
         changed = changed_fields(*form.changed_data)
         response = super().form_valid(form)
         record("project.update", obj=self.object, metadata=changed)
+        messages.success(self.request, _("Project updated."))
         return response
 
     def get_object(self, queryset=None):
@@ -203,19 +212,27 @@ class ProjectActionPermissionMixin(PermissionRequiredMixin):
         )
 
 
-def render_members(request, project, member_form):
+def render_members(request, project, member_form, action_message=None):
     return render(
         request,
         "projects/_members.html",
-        {"project": project, **members_context(project, member_form)},
+        {
+            "project": project,
+            **members_context(project, member_form),
+            "action_message": action_message,
+        },
     )
 
 
-def render_repositories(request, project, repository_form):
+def render_repositories(request, project, repository_form, action_message=None):
     return render(
         request,
         "projects/_repositories.html",
-        {"project": project, **repositories_context(project, repository_form)},
+        {
+            "project": project,
+            **repositories_context(project, repository_form),
+            "action_message": action_message,
+        },
     )
 
 
@@ -226,6 +243,7 @@ class MemberAddView(ProjectActionPermissionMixin, View):
     def post(self, request, client_slug, project_slug):
         project = get_action_project(client_slug, project_slug)
         form = MembershipForm(request.POST, project=project)
+        action_message = None
         if form.is_valid():
             membership = form.save(commit=False)
             membership.project = project
@@ -237,7 +255,8 @@ class MemberAddView(ProjectActionPermissionMixin, View):
                 metadata={"user_id": membership.user_id, "role": membership.role},
             )
             form = MembershipForm(project=project)
-        return render_members(request, project, form)
+            action_message = _("Member added.")
+        return render_members(request, project, form, action_message)
 
 
 class MemberRoleUpdateView(ProjectActionPermissionMixin, View):
@@ -249,6 +268,7 @@ class MemberRoleUpdateView(ProjectActionPermissionMixin, View):
         membership = get_object_or_404(Membership, pk=pk, project=project)
         previous_role = membership.role
         form = MembershipRoleForm(request.POST, instance=membership)
+        action_message = None
         if form.is_valid():
             form.save()
             record(
@@ -257,7 +277,10 @@ class MemberRoleUpdateView(ProjectActionPermissionMixin, View):
                 project=project,
                 metadata=status_transition(previous_role, membership.role),
             )
-        return render_members(request, project, MembershipForm(project=project))
+            action_message = _("Member role updated.")
+        return render_members(
+            request, project, MembershipForm(project=project), action_message
+        )
 
 
 class MemberRemoveView(ProjectActionPermissionMixin, View):
@@ -274,7 +297,12 @@ class MemberRemoveView(ProjectActionPermissionMixin, View):
             metadata={"user_id": membership.user_id},
         )
         membership.delete()
-        return render_members(request, project, MembershipForm(project=project))
+        return render_members(
+            request,
+            project,
+            MembershipForm(project=project),
+            _("Member removed."),
+        )
 
 
 class RepositoryAddView(ProjectActionPermissionMixin, View):
@@ -284,6 +312,7 @@ class RepositoryAddView(ProjectActionPermissionMixin, View):
     def post(self, request, client_slug, project_slug):
         project = get_action_project(client_slug, project_slug)
         form = RepositoryForm(request.POST)
+        action_message = None
         if form.is_valid():
             repository = form.save(commit=False)
             repository.project = project
@@ -295,7 +324,8 @@ class RepositoryAddView(ProjectActionPermissionMixin, View):
                 metadata=changed_fields(*form.changed_data),
             )
             form = RepositoryForm()
-        return render_repositories(request, project, form)
+            action_message = _("Repository added.")
+        return render_repositories(request, project, form, action_message)
 
 
 class RepositoryRemoveView(ProjectActionPermissionMixin, View):
@@ -307,4 +337,6 @@ class RepositoryRemoveView(ProjectActionPermissionMixin, View):
         repository = get_object_or_404(Repository, pk=pk, project=project)
         record("repository.remove", obj=repository, project=project)
         repository.delete()
-        return render_repositories(request, project, RepositoryForm())
+        return render_repositories(
+            request, project, RepositoryForm(), _("Repository removed.")
+        )

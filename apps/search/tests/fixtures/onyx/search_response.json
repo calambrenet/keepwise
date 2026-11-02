@@ -1,0 +1,12 @@
+{
+  "results": [
+    {
+      "citation_id": "fixture-citation-id",
+      "title": "Sample title",
+      "content": "Sample snippet",
+      "link": "https://example.invalid/document",
+      "source_type": "file",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  ]
+}

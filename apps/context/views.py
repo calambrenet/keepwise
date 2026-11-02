@@ -232,6 +232,7 @@ def decision_edit(request, pk):
         request.POST or None, instance=decision, project=decision.project
     )
     if form.is_valid():
+        decision.refresh_from_db()
         update_decision(decision, user=request.user, **form.cleaned_data)
         messages.success(request, _("Decision updated."))
         return redirect("decision_detail", pk=decision.pk)
