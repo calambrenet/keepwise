@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "apps.tokens",
     "apps.audit",
     "apps.search",
+    "apps.mcp",
 ]
 
 SEARCH_ENGINE = os.environ.get("SEARCH_ENGINE", "apps.search.onyx.OnyxEngine")

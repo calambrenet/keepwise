@@ -16,12 +16,8 @@ from apps.audit.services import record
 from apps.tokens.models import PersonalAccessToken
 
 
-def authenticate_bearer(request):
-    parts = request.headers.get("Authorization", "").split()
-    if len(parts) != 2 or parts[0].lower() != "bearer":
-        return None
-
-    token_hash = hashlib.sha256(parts[1].encode()).hexdigest()
+def authenticate_token(raw):
+    token_hash = hashlib.sha256(raw.encode()).hexdigest()
     try:
         token = PersonalAccessToken.objects.select_related("user").get(
             token_hash=token_hash
@@ -48,6 +44,13 @@ def authenticate_bearer(request):
         if updated:
             token.last_used_at = now
     return token
+
+
+def authenticate_bearer(request):
+    parts = request.headers.get("Authorization", "").split()
+    if len(parts) != 2 or parts[0].lower() != "bearer":
+        return None
+    return authenticate_token(parts[1])
 
 
 def token_required(scope):

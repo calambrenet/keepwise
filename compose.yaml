@@ -6,7 +6,7 @@ services:
         PYTHON_IMAGE: ${PYTHON_IMAGE}
         REQUIREMENTS: requirements-dev.txt
     env_file: .env
-    command: ["python", "manage.py", "runserver", "0.0.0.0:${APP_PORT}"]
+    command: ["uvicorn", "keepwise.asgi:application", "--host", "0.0.0.0", "--port", "${APP_PORT}", "--reload"]
     volumes:
       - .:/app
     ports:

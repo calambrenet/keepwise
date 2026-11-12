@@ -28,4 +28,4 @@ RUN pip install --no-cache-dir -r ${REQUIREMENTS}
 COPY . .
 RUN tailwindcss -i apps/panel/static_src/panel.css -o apps/panel/static/panel/css/panel.css --minify
 
-CMD ["sh", "-c", "gunicorn keepwise.wsgi:application --bind 0.0.0.0:${APP_PORT}"]
+CMD ["sh", "-c", "uvicorn keepwise.asgi:application --host 0.0.0.0 --port ${APP_PORT} --workers ${WEB_WORKERS:-2} --proxy-headers"]
