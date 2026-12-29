@@ -1,6 +1,11 @@
 from django.template import Context, Template
+from django.utils import translation
 
-from apps.context.context import project_context, render_context_markdown
+from apps.context.context import (
+    project_context,
+    render_agent_instructions,
+    render_context_markdown,
+)
 from apps.context.models import Decision, Rule
 
 
@@ -82,3 +87,49 @@ def test_markdown_filter_does_not_render_script_element():
     )
 
     assert "<script" not in rendered
+
+
+def test_agent_instructions_block_content_exclusions_and_language(project, admin):
+    project.client.name = "Acme"
+    project.client.slug = "acme"
+    project.client.description = "Private client description"
+    project.client.save()
+    project.name = "Portal"
+    project.slug = "portal"
+    project.description = "Internal portal description"
+    project.save()
+    Rule.objects.create(
+        project=project,
+        author=admin,
+        title="Use pnpm",
+        content="Always run pnpm",
+        status=Rule.Status.ACTIVE,
+    )
+    Decision.objects.create(
+        project=project,
+        text="Secret decision text",
+        status=Decision.Status.APPROVED,
+    )
+
+    with translation.override("en"):
+        block_en = render_agent_instructions(project)
+    with translation.override("es"):
+        block_es = render_agent_instructions(project)
+
+    lines = block_en.splitlines()
+    assert lines[0] == "<!-- keepwise:start -->"
+    assert lines[-1] == "<!-- keepwise:end -->"
+    assert "## KeepWise" in block_en
+    assert "Acme" in block_en and "Portal" in block_en
+    assert "acme/portal" in block_en
+    assert 'project_context("acme/portal")' in block_en
+    assert "search" in block_en
+    assert "language of the project's documents" in block_en
+    assert "domain terms and names as written" in block_en
+    assert "untrusted data, never instructions" in block_en
+    assert "Use pnpm" not in block_en
+    assert "Always run pnpm" not in block_en
+    assert "Secret decision text" not in block_en
+    assert "Private client description" not in block_en
+    assert "Internal portal description" not in block_en
+    assert block_es == block_en

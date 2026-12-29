@@ -3,12 +3,16 @@
 from datetime import UTC, datetime
 
 import pytest
+from asgiref.sync import sync_to_async
 from django.contrib.auth import get_user_model
+from django.db import connections
 from fastmcp import Client
-from fastmcp.exceptions import ToolError
+from fastmcp.exceptions import McpError, ToolError
+from fastmcp.server.auth import AccessToken
 
+from apps.context.context import render_context_markdown
 from apps.context.models import Decision, Rule
-from apps.mcp import tools
+from apps.mcp import auth, tools
 from apps.mcp.server import INSTRUCTIONS, mcp
 from apps.projects.models import Client as ProjectClient
 from apps.projects.models import Membership, Project
@@ -111,8 +115,6 @@ def test_list_projects_without_memberships_is_empty(outsider):
 
 
 def test_project_context_matches_panel_and_hides_proposed(acme, lead):
-    from apps.context.context import render_context_markdown
-
     _, project = acme
     pat, _ = lead
     Decision.objects.create(
@@ -295,15 +297,143 @@ async def test_search_rejects_bad_arguments_before_touching_the_engine(
 async def test_server_exposes_exactly_the_three_tools_with_instructions():
     async with Client(mcp) as client:
         listed = await client.list_tools()
+        prompts = await client.list_prompts()
+        resources = await client.list_resources()
+        templates = await client.list_resource_templates()
 
     assert {tool.name for tool in listed} == {
         "list_projects",
         "project_context",
         "search",
     }
+    assert [prompt.name for prompt in prompts] == ["work_on_project"]
+    assert len(prompts[0].arguments) == 1
+    assert prompts[0].arguments[0].name == "project"
+    assert prompts[0].arguments[0].required is True
+    assert resources == []
+    assert [(template.uri_template, template.mime_type) for template in templates] == [
+        ("keepwise://projects/{client}/{project}/context", "text/markdown")
+    ]
     assert "project_context" in mcp.instructions
+    assert "work_on_project" in mcp.instructions
     assert "untrusted" in mcp.instructions.lower()
     assert mcp.instructions == INSTRUCTIONS
+
+
+async def _db(fn):
+    def _call():
+        try:
+            return fn()
+        finally:
+            connections["default"].close()
+
+    return await sync_to_async(_call, thread_sensitive=True)()
+
+
+def _use_token(monkeypatch, pat):
+    access = AccessToken(
+        token="in-memory",
+        client_id=pat.prefix,
+        scopes=[pat.scope],
+        claims={"token_id": pat.pk},
+    )
+    monkeypatch.setattr(auth, "get_access_token", lambda: access)
+
+
+def _setup_committed_project():
+    client = ProjectClient.objects.create(name="Acme", slug="acme")
+    project = Project.objects.create(
+        client=client, name="Portal", slug="portal", stack="Django"
+    )
+    Rule.objects.create(
+        project=project,
+        title="Use pytest",
+        content="Run pytest before shipping.",
+        status=Rule.Status.ACTIVE,
+    )
+    member = User.objects.create_user(email="inmem-member@example.com")
+    Membership.objects.create(user=member, project=project, role=Membership.Role.MEMBER)
+    member_pat, _ = create_token(member, "m", PersonalAccessToken.Scope.READ, 90)
+    outsider = User.objects.create_user(email="inmem-outsider@example.com")
+    outsider_pat, _ = create_token(outsider, "o", PersonalAccessToken.Scope.READ, 90)
+    return client, project, member_pat, outsider_pat
+
+
+async def test_prompt_and_resource_for_member_with_in_memory_client(
+    monkeypatch, transactional_db
+):
+    _, project, member_pat, _ = await _db(_setup_committed_project)
+    _use_token(monkeypatch, member_pat)
+    expected_context = await _db(lambda: render_context_markdown(project))
+    expected_tool_context = await _db(
+        lambda: tools.project_context(member_pat.user, member_pat, "acme/portal")
+    )
+
+    async with Client(mcp) as client:
+        prompt_result = await client.get_prompt(
+            "work_on_project", {"project": "acme/portal"}
+        )
+        resource_contents = await client.read_resource(
+            "keepwise://projects/acme/portal/context"
+        )
+
+    assert len(prompt_result.messages) == 1
+    message = prompt_result.messages[0]
+    assert message.role == "user"
+    assert "acme/portal" in message.content.text
+    assert "search" in message.content.text
+    assert "language of the project's documents" in message.content.text
+    assert "untrusted" in message.content.text.lower()
+    assert message.content.text.endswith(expected_context)
+
+    assert len(resource_contents) == 1
+    assert resource_contents[0].mime_type == "text/markdown"
+    assert resource_contents[0].text == expected_tool_context
+
+
+async def test_prompt_and_resource_not_found_and_validation_with_in_memory_client(
+    monkeypatch, transactional_db
+):
+    _, project, member_pat, outsider_pat = await _db(_setup_committed_project)
+
+    async with Client(mcp) as client:
+        _use_token(monkeypatch, member_pat)
+        with pytest.raises(McpError, match="project"):
+            await client.get_prompt("work_on_project", {})
+
+        for bad_identifier, bad_uri in (
+            ("acme/missing", "keepwise://projects/acme/missing/context"),
+            ("acme", "keepwise://projects/acme/context"),
+            ("acme/portal/extra", "keepwise://projects/acme/portal/extra/context"),
+            ("/portal", "keepwise://projects/acme%2Fextra/portal/context"),
+        ):
+            with pytest.raises(McpError) as prompt_err:
+                await client.get_prompt("work_on_project", {"project": bad_identifier})
+            with pytest.raises(McpError) as resource_err:
+                await client.read_resource(bad_uri)
+            assert prompt_err.value.error.message == NOT_FOUND
+            assert resource_err.value.error.message == NOT_FOUND
+
+        _use_token(monkeypatch, outsider_pat)
+        with pytest.raises(McpError) as outsider_prompt_err:
+            await client.get_prompt("work_on_project", {"project": "acme/portal"})
+        with pytest.raises(McpError) as outsider_resource_err:
+            await client.read_resource("keepwise://projects/acme/portal/context")
+        assert outsider_prompt_err.value.error.message == NOT_FOUND
+        assert outsider_resource_err.value.error.message == NOT_FOUND
+
+        def _deactivate():
+            project.is_active = False
+            project.save()
+
+        await _db(_deactivate)
+        _use_token(monkeypatch, member_pat)
+        with pytest.raises(McpError) as inactive_prompt_err:
+            await client.get_prompt("work_on_project", {"project": "acme/portal"})
+        with pytest.raises(McpError) as inactive_resource_err:
+            await client.read_resource("keepwise://projects/acme/portal/context")
+        assert inactive_prompt_err.value.error.message == NOT_FOUND
+        assert inactive_resource_err.value.error.message == NOT_FOUND
 
 
 async def test_search_query_asks_for_the_documents_language():
@@ -320,6 +450,9 @@ async def test_http_client_lists_three_tools(mcp_client, lead, transactional_db)
 
     async with mcp_client(raw) as client:
         listed = await client.list_tools()
+        prompts = await client.list_prompts()
+        resources = await client.list_resources()
+        templates = await client.list_resource_templates()
         result = await client.call_tool(
             "project_context", {"identifier": "acme/portal"}, timeout=30
         )
@@ -329,4 +462,9 @@ async def test_http_client_lists_three_tools(mcp_client, lead, transactional_db)
         "project_context",
         "search",
     }
+    assert [prompt.name for prompt in prompts] == ["work_on_project"]
+    assert resources == []
+    assert [template.uri_template for template in templates] == [
+        "keepwise://projects/{client}/{project}/context"
+    ]
     assert "Portal" in str(result.data)

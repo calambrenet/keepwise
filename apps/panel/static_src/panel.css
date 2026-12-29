@@ -3,6 +3,8 @@
 @source "../../users/templates";
 @source "../../projects/templates";
 @source "../../context/templates";
+@source "../../tokens/templates";
+@source "../../mcp/templates";
 
 /* Dark utilities follow the theme chosen in the panel, not only the OS. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

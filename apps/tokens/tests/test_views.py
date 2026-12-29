@@ -32,6 +32,7 @@ def test_token_list_shows_only_prefix_and_own_tokens(client, user):
     assert response.status_code == 200
     content = response.content.decode()
     assert token.prefix in content
+    assert f'href="{reverse("mcp_connect")}"' in content
     assert raw not in content
     assert token.token_hash not in content
     assert other_token.prefix not in content
@@ -63,11 +64,14 @@ def test_token_create_shows_secret_once_without_caching(client, user):
 
     token = PersonalAccessToken.objects.get(name="Local IDE")
     raw = response.context["raw_token"]
+    content = response.content.decode()
     assert response.status_code == 200
     assert response["Cache-Control"] == "no-store"
-    assert raw in response.content.decode()
+    assert content.count(raw) == 1
     assert token.token_hash == hashlib.sha256(raw.encode()).hexdigest()
-    assert "<your-keepwise-installation>" in response.context["config_example"]
+    assert "config_example" not in response.context
+    assert "mcpServers" not in content
+    assert f'href="{reverse("mcp_connect")}"' in content
     assert raw not in str(dict(client.session))
 
     list_response = client.get(reverse("token_list"))

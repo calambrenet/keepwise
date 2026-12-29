@@ -4,6 +4,7 @@ import pytest
 from django.urls import reverse
 
 from apps.audit.models import AuditEvent
+from apps.context.context import render_agent_instructions
 from apps.context.models import Decision, Rule
 from apps.context.services import create_decision, create_rule
 from apps.projects.forms import ProjectForm
@@ -267,3 +268,41 @@ def test_decision_edit_records_changed_fields(client, member, project):
     assert response.status_code == 302
     event = AuditEvent.objects.get(action="decision.update")
     assert event.metadata == {"changed_fields": ["text"]}
+
+
+@pytest.mark.django_db
+def test_agent_instructions_card_and_download(client, member, project):
+    Membership.objects.create(user=member, project=project)
+    preview_url = reverse(
+        "project_context_preview",
+        kwargs={"client_slug": "client", "project_slug": "project"},
+    )
+    download_url = reverse(
+        "project_agents_md",
+        kwargs={"client_slug": "client", "project_slug": "project"},
+    )
+
+    anon = client.get(download_url)
+    assert anon.status_code == 302
+    assert reverse("login") in anon["Location"]
+
+    client.force_login(member)
+    preview = client.get(preview_url)
+    assert preview.status_code == 200
+    html = preview.content.decode()
+    expected_block = render_agent_instructions(project)
+    assert "<!-- keepwise:start -->" in html
+    assert 'id="copy-agent-instructions"' in html
+    assert f'href="{download_url}"' in html
+    assert "@AGENTS.md" in html
+    assert "CLAUDE.md" in html
+
+    download = client.get(download_url)
+    assert download.status_code == 200
+    assert download["Content-Type"] == "text/markdown; charset=utf-8"
+    assert download["Content-Disposition"] == 'attachment; filename="AGENTS.md"'
+    assert download.content.decode() == expected_block
+
+    outsider = type(member).objects.create_user(email="outsider-agents@example.com")
+    client.force_login(outsider)
+    assert client.get(download_url).status_code == 404

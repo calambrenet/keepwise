@@ -1,0 +1,121 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Connect an agent" %} · {% translate "KeepWise" %}{% endblock %}
+{% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}"><a href="{% url 'token_list' %}">{% translate "API tokens" %}</a>{% include "panel/icons/chevron-right.svg" %}<span>{% translate "Connect an agent" %}</span></nav>{% endblock %}
+{% block page_title %}{% translate "Connect an agent" %}{% endblock %}
+{% block page_description %}<p class="page-description">{% translate "Connect Claude Code, opencode or Claude Desktop to this KeepWise MCP server using a personal access token." %}</p>{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'token_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create token" %}</a>{% endblock %}
+{% block content %}
+  <div class="space-y-6">
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">{% translate "MCP server URL and credentials" %}</h2>
+      </div>
+      <div class="card-body space-y-4">
+        <div>
+          <label class="form-label" for="mcp-url">{% translate "MCP endpoint URL" %}</label>
+          <div class="flex flex-wrap gap-2">
+            <input class="input min-w-0 flex-1 font-mono text-sm" id="mcp-url" type="text" value="{{ mcp_url }}" readonly>
+            <button class="btn btn-secondary" type="button" data-copy-input="mcp-url" data-copy-status="status-url">{% translate "Copy" %}</button>
+          </div>
+          <p id="status-url" class="mt-2 text-sm text-fg-muted" aria-live="polite"></p>
+        </div>
+        <div class="rounded-lg border border-border bg-surface-muted p-3.5 text-sm leading-relaxed text-fg-muted">
+          <p>{% translate "Store your personal access token in an environment variable or in your own user-level client configuration. Never place a token in a project file committed to a repository." %}</p>
+          <p class="mt-2">{% translate "Tokens have a fixed expiry and can be revoked at any time." %} <a class="link" href="{% url 'token_list' %}">{% translate "Manage API tokens" %}</a> · <a class="link" href="{% url 'token_create' %}">{% translate "Create token" %}</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Claude Code</h2>
+        <button class="btn btn-secondary btn-sm" type="button" data-copy-pre="snippet-claude-code" data-copy-status="status-claude-code">{% translate "Copy" %}</button>
+      </div>
+      <div class="card-body space-y-3">
+        <p class="text-sm text-fg-muted">{% translate "Export your token in the shell and run this command once. User scope saves the expanded header in your personal configuration file outside any repository:" %} <code class="break-all text-fg">~/.claude.json</code></p>
+        <pre class="overflow-x-auto rounded-lg border border-border bg-surface-muted p-3.5 font-mono text-[0.8125rem] leading-relaxed text-fg" id="snippet-claude-code" tabindex="0"><code>claude mcp add --scope user --transport http keepwise {{ mcp_url }} --header "Authorization: Bearer $KEEPWISE_TOKEN"</code></pre>
+        <p id="status-claude-code" class="text-sm text-fg-muted" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">opencode</h2>
+        <button class="btn btn-secondary btn-sm" type="button" data-copy-pre="snippet-opencode" data-copy-status="status-opencode">{% translate "Copy" %}</button>
+      </div>
+      <div class="card-body space-y-3">
+        <p class="text-sm text-fg-muted">{% translate "Export your token in the environment and add this entry to your global configuration file:" %} <code class="break-all text-fg">~/.config/opencode/opencode.json</code></p>
+        <pre class="overflow-x-auto rounded-lg border border-border bg-surface-muted p-3.5 font-mono text-[0.8125rem] leading-relaxed text-fg" id="snippet-opencode" tabindex="0"><code>{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "keepwise": {
+      "type": "remote",
+      "url": "{{ mcp_url }}",
+      "oauth": false,
+      "headers": {
+        "Authorization": "Bearer {env:KEEPWISE_TOKEN}"
+      }
+    }
+  }
+}</code></pre>
+        <p id="status-opencode" class="text-sm text-fg-muted" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Claude Desktop</h2>
+        <button class="btn btn-secondary btn-sm" type="button" data-copy-pre="snippet-claude-desktop" data-copy-status="status-claude-desktop">{% translate "Copy" %}</button>
+      </div>
+      <div class="card-body space-y-3">
+        <p class="text-sm text-fg-muted">{% translate "Add this entry to your personal Claude Desktop configuration file and replace the placeholder token:" %} <code class="break-all text-fg">~/Library/Application Support/Claude/claude_desktop_config.json</code> (macOS), <code class="break-all text-fg">%APPDATA%\Claude\claude_desktop_config.json</code> (Windows).</p>
+        <pre class="overflow-x-auto rounded-lg border border-border bg-surface-muted p-3.5 font-mono text-[0.8125rem] leading-relaxed text-fg" id="snippet-claude-desktop" tabindex="0"><code>{
+  "mcpServers": {
+    "keepwise": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "{{ mcp_url }}",{% if allow_http %}
+        "--allow-http",{% endif %}
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer &lt;your-token&gt;"
+      }
+    }
+  }
+}</code></pre>
+        <p id="status-claude-desktop" class="text-sm text-fg-muted" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">{% translate "Project instructions" %} (<code>AGENTS.md</code>)</h2>
+      </div>
+      <div class="card-body text-sm leading-relaxed text-fg-muted">
+        <p>{% translate "Each project has an instructions block for repository configuration on its Context preview page." %} <a class="link" href="{% url 'project_list' %}">{% translate "Open projects" %}</a></p>
+      </div>
+    </section>
+  </div>
+  <script>
+    const copiedMessage = "{% translate 'Copied to clipboard.' %}";
+    document.querySelectorAll("[data-copy-input]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const input = document.getElementById(button.dataset.copyInput);
+        await navigator.clipboard.writeText(input.value);
+        document.getElementById(button.dataset.copyStatus).textContent = copiedMessage;
+      });
+    });
+    document.querySelectorAll("[data-copy-pre]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const pre = document.getElementById(button.dataset.copyPre);
+        await navigator.clipboard.writeText(pre.textContent);
+        document.getElementById(button.dataset.copyStatus).textContent = copiedMessage;
+      });
+    });
+  </script>
+{% endblock %}

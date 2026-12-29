@@ -9,10 +9,34 @@
     <section class="card"><div class="card-header"><h2 class="card-title">{% translate "Rendered preview" %}</h2></div><div class="card-body"><article class="prose-kw">{{ markdown|markdown }}</article></div></section>
     <section class="card"><div class="card-header flex items-center justify-between gap-3"><h2 class="card-title">{% translate "Markdown" %}</h2><button class="btn btn-secondary btn-sm" type="button" id="copy-context">{% translate "Copy" %}</button></div><div class="card-body"><textarea class="input min-h-96 font-mono text-sm" id="context-markdown" readonly aria-label="{% translate 'Raw Markdown context' %}">{{ markdown }}</textarea><p id="copy-status" class="mt-2 text-sm text-fg-muted" aria-live="polite"></p></div></section>
   </div>
+  <section class="card mt-6">
+    <div class="card-header">
+      <h2 class="card-title">{% translate "Agent instructions" %}</h2>
+      <div class="flex flex-wrap items-center gap-2">
+        <button class="btn btn-secondary btn-sm" type="button" id="copy-agent-instructions">{% translate "Copy" %}</button>
+        <a class="btn btn-secondary btn-sm" href="{% url 'project_agents_md' project.client.slug project.slug %}">{% translate "Download AGENTS.md" %}</a>
+      </div>
+    </div>
+    <div class="card-body space-y-4">
+      <p class="text-sm text-fg-muted">{% translate "Paste this block into your repository's AGENTS.md file so coding agents load the right project context automatically." %}</p>
+      <div>
+        <textarea class="input h-auto min-h-56 py-2 font-mono text-sm leading-relaxed" id="agent-instructions" readonly aria-label="{% translate 'Agent instructions block' %}">{{ agent_instructions }}</textarea>
+        <p id="copy-agent-status" class="mt-2 text-sm text-fg-muted" aria-live="polite"></p>
+      </div>
+      <div class="rounded-lg border border-border bg-surface-muted p-3.5 text-sm">
+        <p class="text-fg-muted">{% translate "For Claude Code, add this line to CLAUDE.md so it imports AGENTS.md:" %}</p>
+        <pre class="mt-2 overflow-x-auto font-mono text-[0.8125rem] text-fg" tabindex="0"><code>@AGENTS.md</code></pre>
+      </div>
+    </div>
+  </section>
   <script>
     document.getElementById("copy-context").addEventListener("click", async () => {
       await navigator.clipboard.writeText(document.getElementById("context-markdown").value);
       document.getElementById("copy-status").textContent = "{% translate 'Copied to clipboard.' %}";
+    });
+    document.getElementById("copy-agent-instructions").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(document.getElementById("agent-instructions").value);
+      document.getElementById("copy-agent-status").textContent = "{% translate 'Copied to clipboard.' %}";
     });
   </script>
 {% endblock %}

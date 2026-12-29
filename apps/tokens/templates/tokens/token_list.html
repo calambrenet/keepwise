@@ -4,7 +4,7 @@
 {% block breadcrumbs %}<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}"><a href="{% url 'home' %}">{% translate "Home" %}</a>{% include "panel/icons/chevron-right.svg" %}<span>{% if show_owner %}{% translate "All API tokens" %}{% else %}{% translate "API tokens" %}{% endif %}</span></nav>{% endblock %}
 {% block page_title %}{% if show_owner %}{% translate "All API tokens" %}{% else %}{% translate "API tokens" %}{% endif %}{% endblock %}
 {% block page_description %}<p class="page-description">{% if show_owner %}{% translate "Manage tokens for every account. Token values are never shown here." %}{% else %}{% translate "Manage the tokens used by your integrations." %}{% endif %}</p>{% endblock %}
-{% block page_actions %}{% if not show_owner %}<a class="btn btn-primary" href="{% url 'token_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create token" %}</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if not show_owner %}<a class="btn btn-secondary" href="{% url 'mcp_connect' %}">{% translate "Connect an agent" %}</a><a class="btn btn-primary" href="{% url 'token_create' %}">{% include "panel/icons/plus.svg" %}{% translate "Create token" %}</a>{% endif %}{% endblock %}
 {% block content %}
   {% if show_owner %}
     <form class="mb-4 flex flex-wrap items-end gap-3" method="get">

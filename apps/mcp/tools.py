@@ -1,6 +1,7 @@
 """Plain sync tool implementations, testable without the MCP transport."""
 
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
+from django.template.loader import render_to_string
 from fastmcp.exceptions import ToolError
 
 from apps.access.policy import can, project_role, require, visible_projects
@@ -73,6 +74,22 @@ def project_context(user, token, identifier):
     project = resolve_project(user, token, identifier)
     report(project=project)
     return render_context_markdown(project)
+
+
+def work_on_project(user, token, identifier):
+    project = resolve_project(user, token, identifier)
+    report(project=project)
+    return render_to_string(
+        "mcp/work_on_project.md",
+        {
+            "project": project,
+            "context_markdown": render_context_markdown(project),
+        },
+    )
+
+
+def context_resource(user, token, client, project):
+    return project_context(user, token, f"{client}/{project}")
 
 
 def _result_dict(result):

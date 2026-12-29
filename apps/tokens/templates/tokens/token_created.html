@@ -9,8 +9,8 @@
     <section class="card xl:col-span-2"><div class="card-body space-y-5">
       <div class="alert alert-warning"><p>{% translate "This is the only time the complete token will be shown." %}</p></div>
       <div><label class="label" for="raw-token">{% translate "API token" %}</label><div class="flex flex-wrap gap-2"><textarea class="input min-h-24 flex-1 font-mono text-sm" id="raw-token" readonly>{{ raw_token }}</textarea><button class="btn btn-secondary" id="copy-token" type="button">{% translate "Copy token" %}</button></div><p id="copy-status" class="mt-2 text-sm text-fg-muted" aria-live="polite"></p></div>
-      <div><h2 class="card-title">{% translate "Claude Code / opencode configuration example" %}</h2><textarea class="input mt-3 min-h-64 font-mono text-sm" readonly aria-label="{% translate 'Configuration example' %}">{{ config_example }}</textarea></div>
-      <a class="btn btn-primary" href="{% url 'token_list' %}">{% translate "Done" %}</a>
+      <div class="rounded-lg border border-border bg-surface-muted p-3.5 text-sm leading-relaxed text-fg-muted"><p>{% translate "Configure Claude Code, opencode or Claude Desktop without storing your token in a repository using the connection guide." %}</p></div>
+      <div class="flex flex-wrap items-center gap-2"><a class="btn btn-primary" href="{% url 'token_list' %}">{% translate "Done" %}</a><a class="btn btn-secondary" href="{% url 'mcp_connect' %}">{% translate "Connect an agent" %}</a></div>
     </div></section>
     <aside class="card"><div class="card-body space-y-2"><h2 class="card-title">{{ token.name }}</h2><p class="text-sm">{{ token.get_scope_display }}</p><p class="text-sm text-fg-muted">{% translate "Expires" %}: {{ token.expires_at|date:"SHORT_DATETIME_FORMAT" }}</p></div></aside>
   </div>

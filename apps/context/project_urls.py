@@ -23,4 +23,9 @@ urlpatterns = [
         views.project_context_preview,
         name="project_context_preview",
     ),
+    path(
+        "<slug:client_slug>/<slug:project_slug>/agents.md",
+        views.project_agents_md,
+        name="project_agents_md",
+    ),
 ]

@@ -1,5 +1,3 @@
-import json
-
 from django.contrib import messages
 from django.http import HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -46,21 +44,10 @@ def token_create(request):
     form = TokenCreateForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         token, raw = create_token(request.user, **form.cleaned_data)
-        config_example = json.dumps(
-            {
-                "mcpServers": {
-                    "keepwise": {
-                        "url": "https://<your-keepwise-installation>/mcp",
-                        "headers": {"Authorization": f"Bearer {raw}"},
-                    }
-                }
-            },
-            indent=2,
-        )
         response = render(
             request,
             "tokens/token_created.html",
-            {"token": token, "raw_token": raw, "config_example": config_example},
+            {"token": token, "raw_token": raw},
         )
         response["Cache-Control"] = "no-store"
         return response

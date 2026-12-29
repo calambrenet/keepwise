@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 16:28+0100\n"
+"POT-Creation-Date: 2026-12-29 11:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -139,6 +139,7 @@ msgstr "Auditoría"
 #: apps/context/templates/context/rule_detail.html:3
 #: apps/context/templates/context/rule_form.html:3
 #: apps/context/templates/context/rule_list.html:3
+#: apps/mcp/templates/mcp/connect.html:3
 #: apps/panel/templates/panel/auth_base.html:19
 #: apps/panel/templates/panel/base.html:9
 #: apps/panel/templates/panel/base.html:20
@@ -481,6 +482,7 @@ msgstr "Registrar decisión"
 #: apps/context/templates/context/project_context_preview.html:4
 #: apps/context/templates/context/rule_detail.html:4
 #: apps/context/templates/context/rule_form.html:4
+#: apps/mcp/templates/mcp/connect.html:4
 #: apps/projects/templates/projects/client_form.html:5
 #: apps/projects/templates/projects/project_detail.html:4
 #: apps/projects/templates/projects/project_form.html:5
@@ -618,6 +620,11 @@ msgid "Markdown"
 msgstr "Markdown"
 
 #: apps/context/templates/context/project_context_preview.html:10
+#: apps/context/templates/context/project_context_preview.html:16
+#: apps/mcp/templates/mcp/connect.html:19
+#: apps/mcp/templates/mcp/connect.html:33
+#: apps/mcp/templates/mcp/connect.html:45
+#: apps/mcp/templates/mcp/connect.html:69
 msgid "Copy"
 msgstr "Copiar"
 
@@ -625,7 +632,33 @@ msgstr "Copiar"
 msgid "Raw Markdown context"
 msgstr "Contexto Markdown sin procesar"
 
-#: apps/context/templates/context/project_context_preview.html:15
+#: apps/context/templates/context/project_context_preview.html:14
+msgid "Agent instructions"
+msgstr "Instrucciones para agentes"
+
+#: apps/context/templates/context/project_context_preview.html:17
+msgid "Download AGENTS.md"
+msgstr "Descargar AGENTS.md"
+
+#: apps/context/templates/context/project_context_preview.html:21
+msgid ""
+"Paste this block into your repository's AGENTS.md file so coding agents load "
+"the right project context automatically."
+msgstr ""
+"Pega este bloque en el archivo AGENTS.md de tu repositorio para que los "
+"agentes de programación carguen automáticamente el contexto del proyecto."
+
+#: apps/context/templates/context/project_context_preview.html:23
+msgid "Agent instructions block"
+msgstr "Bloque de instrucciones para agentes"
+
+#: apps/context/templates/context/project_context_preview.html:27
+msgid "For Claude Code, add this line to CLAUDE.md so it imports AGENTS.md:"
+msgstr "Para Claude Code, añade esta línea en CLAUDE.md para que importe AGENTS.md:"
+
+#: apps/context/templates/context/project_context_preview.html:35
+#: apps/context/templates/context/project_context_preview.html:39
+#: apps/mcp/templates/mcp/connect.html:105
 #: apps/tokens/templates/tokens/token_created.html:20
 msgid "Copied to clipboard."
 msgstr "Copiado al portapapeles."
@@ -748,6 +781,110 @@ msgstr "Decisión aprobada."
 msgid "Decision rejected."
 msgstr "Decisión rechazada."
 
+#: apps/mcp/templates/mcp/connect.html:3 apps/mcp/templates/mcp/connect.html:4
+#: apps/mcp/templates/mcp/connect.html:5
+#: apps/tokens/templates/tokens/token_created.html:13
+#: apps/tokens/templates/tokens/token_list.html:7
+msgid "Connect an agent"
+msgstr "Conectar un agente"
+
+#: apps/mcp/templates/mcp/connect.html:4
+#: apps/panel/templates/panel/_nav_links.html:14
+#: apps/panel/templates/panel/base.html:40
+#: apps/tokens/templates/tokens/token_created.html:4
+#: apps/tokens/templates/tokens/token_form.html:4
+#: apps/tokens/templates/tokens/token_list.html:3
+#: apps/tokens/templates/tokens/token_list.html:4
+#: apps/tokens/templates/tokens/token_list.html:5
+#: apps/tokens/templates/tokens/token_revoke_confirm.html:4
+msgid "API tokens"
+msgstr "Tokens de API"
+
+#: apps/mcp/templates/mcp/connect.html:6
+msgid ""
+"Connect Claude Code, opencode or Claude Desktop to this KeepWise MCP server "
+"using a personal access token."
+msgstr ""
+"Conecta Claude Code, opencode o Claude Desktop a este servidor MCP de "
+"KeepWise mediante un token de acceso personal."
+
+#: apps/mcp/templates/mcp/connect.html:7 apps/mcp/templates/mcp/connect.html:25
+#: apps/tokens/templates/tokens/token_form.html:4
+#: apps/tokens/templates/tokens/token_form.html:9
+#: apps/tokens/templates/tokens/token_list.html:7
+#: apps/tokens/templates/tokens/token_list.html:22
+msgid "Create token"
+msgstr "Crear token"
+
+#: apps/mcp/templates/mcp/connect.html:12
+msgid "MCP server URL and credentials"
+msgstr "URL del servidor MCP y credenciales"
+
+#: apps/mcp/templates/mcp/connect.html:16
+msgid "MCP endpoint URL"
+msgstr "URL del punto de conexión MCP"
+
+#: apps/mcp/templates/mcp/connect.html:24
+msgid ""
+"Store your personal access token in an environment variable or in your own "
+"user-level client configuration. Never place a token in a project file "
+"committed to a repository."
+msgstr ""
+"Guarda tu token de acceso personal en una variable de entorno o en tu propia "
+"configuración de usuario del cliente. Nunca incluyas un token en un archivo "
+"del proyecto confirmado en un repositorio."
+
+#: apps/mcp/templates/mcp/connect.html:25
+msgid "Tokens have a fixed expiry and can be revoked at any time."
+msgstr ""
+"Los tokens tienen una caducidad fija y pueden revocarse en cualquier momento."
+
+#: apps/mcp/templates/mcp/connect.html:25
+msgid "Manage API tokens"
+msgstr "Gestionar tokens de API"
+
+#: apps/mcp/templates/mcp/connect.html:36
+msgid ""
+"Export your token in the shell and run this command once. User scope saves "
+"the expanded header in your personal configuration file outside any "
+"repository:"
+msgstr ""
+"Exporta tu token en la terminal y ejecuta este comando una vez. El alcance "
+"de usuario guarda la cabecera expandida en tu archivo personal de "
+"configuración, fuera de cualquier repositorio:"
+
+#: apps/mcp/templates/mcp/connect.html:48
+msgid ""
+"Export your token in the environment and add this entry to your global "
+"configuration file:"
+msgstr ""
+"Exporta tu token en el entorno y añade esta entrada en tu archivo global de "
+"configuración:"
+
+#: apps/mcp/templates/mcp/connect.html:72
+msgid ""
+"Add this entry to your personal Claude Desktop configuration file and "
+"replace the placeholder token:"
+msgstr ""
+"Añade esta entrada en tu archivo personal de configuración de Claude Desktop "
+"y sustituye el marcador del token:"
+
+#: apps/mcp/templates/mcp/connect.html:97
+msgid "Project instructions"
+msgstr "Instrucciones del proyecto"
+
+#: apps/mcp/templates/mcp/connect.html:100
+msgid ""
+"Each project has an instructions block for repository configuration on its "
+"Context preview page."
+msgstr ""
+"Cada proyecto dispone de un bloque de instrucciones para el repositorio en "
+"su página Vista previa del contexto."
+
+#: apps/mcp/templates/mcp/connect.html:100
+msgid "Open projects"
+msgstr "Ver proyectos"
+
 #: apps/organization/models.py:6 apps/projects/models.py:8
 #: apps/projects/models.py:46 apps/tokens/models.py:23 apps/users/models.py:39
 msgid "name"
@@ -792,17 +929,6 @@ msgstr "Usuarios"
 #: apps/users/templates/users/user_form.html:49
 msgid "Teams"
 msgstr "Equipos"
-
-#: apps/panel/templates/panel/_nav_links.html:14
-#: apps/panel/templates/panel/base.html:40
-#: apps/tokens/templates/tokens/token_created.html:4
-#: apps/tokens/templates/tokens/token_form.html:4
-#: apps/tokens/templates/tokens/token_list.html:3
-#: apps/tokens/templates/tokens/token_list.html:4
-#: apps/tokens/templates/tokens/token_list.html:5
-#: apps/tokens/templates/tokens/token_revoke_confirm.html:4
-msgid "API tokens"
-msgstr "Tokens de API"
 
 #: apps/panel/templates/panel/_theme_menu.html:3
 #: apps/panel/templates/panel/_theme_menu.html:7
@@ -1546,12 +1672,12 @@ msgid "Copy token"
 msgstr "Copiar token"
 
 #: apps/tokens/templates/tokens/token_created.html:12
-msgid "Claude Code / opencode configuration example"
-msgstr "Ejemplo de configuración para Claude Code / opencode"
-
-#: apps/tokens/templates/tokens/token_created.html:12
-msgid "Configuration example"
-msgstr "Ejemplo de configuración"
+msgid ""
+"Configure Claude Code, opencode or Claude Desktop without storing your token "
+"in a repository using the connection guide."
+msgstr ""
+"Configura Claude Code, opencode o Claude Desktop sin guardar tu token en un "
+"repositorio siguiendo la guía de conexión."
 
 #: apps/tokens/templates/tokens/token_created.html:13
 msgid "Done"
@@ -1566,13 +1692,6 @@ msgstr "Caduca"
 #: apps/tokens/templates/tokens/token_form.html:5
 msgid "Create API token"
 msgstr "Crear token de API"
-
-#: apps/tokens/templates/tokens/token_form.html:4
-#: apps/tokens/templates/tokens/token_form.html:9
-#: apps/tokens/templates/tokens/token_list.html:7
-#: apps/tokens/templates/tokens/token_list.html:22
-msgid "Create token"
-msgstr "Crear token"
 
 #: apps/tokens/templates/tokens/token_form.html:6
 msgid "Choose a name, scope and expiry for this integration."
@@ -1653,7 +1772,7 @@ msgstr ""
 "Esta acción es permanente. Cualquier integración que utilice este token "
 "dejará de funcionar."
 
-#: apps/tokens/views.py:102
+#: apps/tokens/views.py:89
 msgid "Token revoked."
 msgstr "Token revocado."
 
@@ -1906,13 +2025,19 @@ msgstr "Usuario activado."
 msgid "Invitation sent."
 msgstr "Invitación enviada."
 
-#: keepwise/settings/base.py:108
+#: keepwise/settings/base.py:109
 msgid "Spanish"
 msgstr "español"
 
-#: keepwise/settings/base.py:108
+#: keepwise/settings/base.py:109
 msgid "English"
 msgstr "inglés"
+
+#~ msgid "Claude Code / opencode configuration example"
+#~ msgstr "Ejemplo de configuración para Claude Code / opencode"
+
+#~ msgid "Configuration example"
+#~ msgstr "Ejemplo de configuración"
 
 #~ msgid "Change language"
 #~ msgstr "Cambiar idioma"

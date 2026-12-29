@@ -1,10 +1,16 @@
-"""Audit middleware: one mcp.tool_call event per tool call."""
+"""Audit middleware: one event per MCP tool call, prompt render or resource read."""
 
 import logging
 
 from asgiref.sync import sync_to_async
 from django.db import close_old_connections, connection
-from fastmcp.exceptions import ToolError, ValidationError
+from fastmcp.exceptions import (
+    NotFoundError,
+    PromptError,
+    ResourceError,
+    ToolError,
+    ValidationError,
+)
 from fastmcp.server.dependencies import get_http_request
 from fastmcp.server.middleware import Middleware
 
@@ -17,12 +23,56 @@ from apps.mcp.tools import PROJECT_NOT_FOUND
 
 logger = logging.getLogger(__name__)
 
-GENERIC_ERROR = "The tool call failed unexpectedly."
+GENERIC_ERROR = "The request failed unexpectedly."
 
 
 class AuditMiddleware(Middleware):
     async def on_call_tool(self, context, call_next):
         name = context.message.name
+        return await self._audited(
+            action="mcp.tool_call",
+            label=f"tool {name}",
+            metadata={"tool": name},
+            error_cls=ToolError,
+            include_ids=True,
+            context=context,
+            call_next=call_next,
+        )
+
+    async def on_get_prompt(self, context, call_next):
+        name = context.message.name
+        return await self._audited(
+            action="mcp.prompt_get",
+            label=f"prompt {name}",
+            metadata={"prompt": name},
+            error_cls=PromptError,
+            include_ids=False,
+            context=context,
+            call_next=call_next,
+        )
+
+    async def on_read_resource(self, context, call_next):
+        return await self._audited(
+            action="mcp.resource_read",
+            label="resource project_context",
+            metadata={"resource": "project_context"},
+            error_cls=ResourceError,
+            include_ids=False,
+            context=context,
+            call_next=call_next,
+        )
+
+    async def _audited(
+        self,
+        *,
+        action,
+        label,
+        metadata,
+        error_cls,
+        include_ids,
+        context,
+        call_next,
+    ):
         try:
             request = get_http_request()
         except RuntimeError:
@@ -50,31 +100,45 @@ class AuditMiddleware(Middleware):
             # them to self-correct, and they leak nothing.
             outcome = AuditEvent.Outcome.FAILED
             error = validation_error
-        except ToolError as tool_error:
-            if str(tool_error) == PROJECT_NOT_FOUND:
+        except NotFoundError as not_found_error:
+            if error_cls is ResourceError and str(context.message.uri).startswith(
+                "keepwise://projects/"
+            ):
                 outcome = AuditEvent.Outcome.DENIED
-                error = tool_error
-            elif tool_error.__cause__ is None:
-                # A ToolError the tool raised on purpose: the agent sees it.
-                outcome = AuditEvent.Outcome.FAILED
-                error = tool_error
+                error = ResourceError(PROJECT_NOT_FOUND)
             else:
-                # FastMCP wrapped an internal error and echoed its text; log
-                # the real one and hand the agent a generic message instead.
+                outcome = AuditEvent.Outcome.FAILED
+                error = not_found_error
+        except (ToolError, PromptError, ResourceError) as mcp_error:
+            if str(mcp_error) == PROJECT_NOT_FOUND:
+                outcome = AuditEvent.Outcome.DENIED
+                error = mcp_error
+            elif mcp_error.__cause__ is None:
+                # An error raised on purpose: the agent sees it.
+                outcome = AuditEvent.Outcome.FAILED
+                error = mcp_error
+            else:
+                # FastMCP wrapped an internal error; log the real one and
+                # hand the agent a generic message instead.
                 logger.exception(
-                    "MCP tool %s raised an unexpected error.",
-                    name,
-                    exc_info=tool_error.__cause__,
+                    "MCP %s raised an unexpected error.",
+                    label,
+                    exc_info=mcp_error.__cause__,
                 )
                 outcome = AuditEvent.Outcome.FAILED
-                error = ToolError(GENERIC_ERROR)
+                error = error_cls(GENERIC_ERROR)
         except Exception:
-            logger.exception("MCP tool %s raised an unexpected error.", name)
+            logger.exception("MCP %s raised an unexpected error.", label)
             outcome = AuditEvent.Outcome.FAILED
-            error = ToolError(GENERIC_ERROR)
+            error = error_cls(GENERIC_ERROR)
 
+        event_metadata = (
+            {**metadata, **returned_ids(*holder["returned_ids"])}
+            if include_ids
+            else dict(metadata)
+        )
         try:
-            await sync_to_async(_record_call)(name, outcome, holder)
+            await sync_to_async(_record_call)(action, event_metadata, outcome, holder)
         finally:
             reset_context(context_token)
         if error is not None:
@@ -82,14 +146,14 @@ class AuditMiddleware(Middleware):
         return result
 
 
-def _record_call(name, outcome, holder):
+def _record_call(action, metadata, outcome, holder):
     close_old_connections()
     try:
         record(
-            "mcp.tool_call",
+            action,
             project=holder["project"],
             outcome=outcome,
-            metadata={"tool": name, **returned_ids(*holder["returned_ids"])},
+            metadata=metadata,
         )
     finally:
         # shortcut: keep no connection open on the shared worker thread.

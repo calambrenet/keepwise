@@ -55,6 +55,7 @@ urlpatterns = [
     path("teams/", include("apps.users.team_urls")),
     path("users/", include("apps.users.urls")),
     path("", include("apps.tokens.urls")),
+    path("connect/", include("apps.mcp.urls")),
     path("audit/", include("apps.audit.urls")),
     path("search/status/", search_engine_status, name="search_engine_status"),
 ]

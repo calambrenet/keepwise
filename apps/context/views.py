@@ -1,13 +1,13 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models import Prefetch
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.access.policy import can, require, visible_projects
-from apps.context.context import render_context_markdown
+from apps.context.context import render_agent_instructions, render_context_markdown
 from apps.context.forms import DecisionForm, RuleForm
 from apps.context.models import Decision, Rule
 from apps.context.services import (
@@ -29,7 +29,7 @@ STALE_ACTION_MESSAGE = gettext_lazy(
 
 def project_for_user(request, client_slug, project_slug):
     return get_object_or_404(
-        visible_projects(request.user),
+        visible_projects(request.user).select_related("client"),
         client__slug=client_slug,
         slug=project_slug,
     )
@@ -261,9 +261,26 @@ def decision_action(request, pk, action):
 
 def project_context_preview(request, client_slug, project_slug):
     project = project_for_user(request, client_slug, project_slug)
+    require(request.user, "project.view", project)
     markdown = render_context_markdown(project)
+    agent_instructions = render_agent_instructions(project)
     return render(
         request,
         "context/project_context_preview.html",
-        {"project": project, "markdown": markdown},
+        {
+            "project": project,
+            "markdown": markdown,
+            "agent_instructions": agent_instructions,
+        },
     )
+
+
+def project_agents_md(request, client_slug, project_slug):
+    project = project_for_user(request, client_slug, project_slug)
+    require(request.user, "project.view", project)
+    response = HttpResponse(
+        render_agent_instructions(project),
+        content_type="text/markdown; charset=utf-8",
+    )
+    response["Content-Disposition"] = 'attachment; filename="AGENTS.md"'
+    return response

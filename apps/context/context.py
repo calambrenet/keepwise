@@ -21,3 +21,10 @@ def project_context(project):
 
 def render_context_markdown(project):
     return render_to_string("context/project_context.md", project_context(project))
+
+
+def render_agent_instructions(project):
+    return render_to_string(
+        "context/agent_instructions.md",
+        {"client": project.client, "project": project},
+    )

@@ -8,9 +8,10 @@ from asgiref.sync import sync_to_async
 from django.contrib.auth import get_user_model
 from django.db import connections
 from django.urls import reverse
-from fastmcp.exceptions import ToolError
+from fastmcp.exceptions import McpError, ToolError
 
 from apps.audit.models import AuditEvent
+from apps.context.models import Rule
 from apps.mcp import tools
 from apps.mcp.middleware import GENERIC_ERROR
 from apps.projects.models import Client as ProjectClient
@@ -169,3 +170,95 @@ def lead(acme, transactional_db):
     member = User.objects.create_user(email="member@example.com")
     Membership.objects.create(user=member, project=acme[1], role=Membership.Role.LEAD)
     return create_token(member, "mcp", PersonalAccessToken.Scope.READ, 90)
+
+
+async def test_prompt_and_resource_audit_events_and_no_listing_events(
+    mcp_client, lead, stranger, acme
+):
+    token, raw = lead
+    outsider_token, outsider_raw = stranger
+    await _db(
+        lambda: Rule.objects.create(
+            project=acme[1],
+            title="CONFIDENTIAL_RULE_TITLE",
+            content="CONFIDENTIAL_RULE_BODY",
+            status=Rule.Status.ACTIVE,
+        )
+    )
+
+    async with mcp_client(token=raw) as client:
+        await client.list_prompts()
+        await client.list_resources()
+        await client.list_resource_templates()
+        assert (
+            await _db(
+                lambda: list(AuditEvent.objects.filter(source=AuditEvent.Source.MCP))
+            )
+            == []
+        )
+
+        await client.get_prompt("work_on_project", {"project": "acme/portal"})
+
+    async with mcp_client(token=outsider_raw) as client:
+        with pytest.raises(McpError) as err:
+            await client.read_resource("keepwise://projects/acme/portal/context")
+        assert err.value.error.message == "Project not found"
+
+    prompt_events = await _db(
+        lambda: list(AuditEvent.objects.filter(action="mcp.prompt_get"))
+    )
+    resource_events = await _db(
+        lambda: list(AuditEvent.objects.filter(action="mcp.resource_read"))
+    )
+    assert len(prompt_events) == 1
+    assert prompt_events[0].source == AuditEvent.Source.MCP
+    assert prompt_events[0].outcome == AuditEvent.Outcome.SUCCESS
+    assert prompt_events[0].actor_id == token.user_id
+    assert prompt_events[0].token_prefix == token.prefix
+    assert prompt_events[0].project_id == acme[1].pk
+    assert prompt_events[0].metadata == {"prompt": "work_on_project"}
+
+    assert len(resource_events) == 1
+    assert resource_events[0].source == AuditEvent.Source.MCP
+    assert resource_events[0].outcome == AuditEvent.Outcome.DENIED
+    assert resource_events[0].actor_id == outsider_token.user_id
+    assert resource_events[0].token_prefix == outsider_token.prefix
+    assert resource_events[0].project_id is None
+    assert resource_events[0].metadata == {"resource": "project_context"}
+
+    dumped = await _db(
+        lambda: json.dumps(
+            [
+                json.dumps(vars(e), default=str)
+                for e in AuditEvent.objects.filter(source=AuditEvent.Source.MCP)
+            ]
+        )
+    )
+    assert "keepwise://" not in dumped
+    assert "acme/portal" not in dumped
+    assert "CONFIDENTIAL_RULE" not in dumped
+
+
+async def test_prompt_unexpected_error_generic_logged_failed(
+    mcp_client, lead, monkeypatch, caplog
+):
+    def boom(user, token, identifier):
+        raise RuntimeError("secret prompt failure detail")
+
+    monkeypatch.setattr(tools, "work_on_project", boom)
+    _, raw = lead
+
+    async with mcp_client(token=raw) as client:
+        caplog.set_level(logging.ERROR, logger="apps.mcp.middleware")
+        with pytest.raises(McpError) as excinfo:
+            await client.get_prompt("work_on_project", {"project": "acme/portal"})
+
+    assert GENERIC_ERROR in str(excinfo.value)
+    assert "secret prompt failure detail" not in str(excinfo.value)
+    assert any(r.exc_info and r.exc_info[0] is RuntimeError for r in caplog.records)
+
+    (event,) = await _db(
+        lambda: list(AuditEvent.objects.filter(action="mcp.prompt_get"))
+    )
+    assert event.outcome == AuditEvent.Outcome.FAILED
+    assert event.metadata == {"prompt": "work_on_project"}
