@@ -1,5 +1,7 @@
 # KeepWise
 
+**English** | [Español](README.es.md)
+
 [![CI](https://github.com/calambrenet/keepwise/actions/workflows/ci.yml/badge.svg)](https://github.com/calambrenet/keepwise/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 
@@ -59,7 +61,7 @@ Python 3.13, Django 6.1, FastMCP, PostgreSQL 17, Tailwind CSS and htmx. No Node.
 
 ## Contributing
 
-Contributions go through pull requests: see [CONTRIBUTING.md](CONTRIBUTING.md). Design decisions are recorded in [docs/decisions.md](docs/decisions.md). Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+Contributions go through pull requests: see [CONTRIBUTING.md](CONTRIBUTING.md). Authors must accept the [Contributor License Agreement](CLA.md). Design decisions are recorded in [docs/decisions.md](docs/decisions.md). Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

@@ -8,3 +8,4 @@
 - [ ] `ruff check .`, `ruff format --check .` and `pytest` pass
 - [ ] New user-facing text is translated to Spanish and English
 - [ ] It contains no secrets or private data
+- [ ] I have read and accept the [Contributor License Agreement](https://github.com/calambrenet/keepwise/blob/main/CLA.md)

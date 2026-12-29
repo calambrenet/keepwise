@@ -36,4 +36,6 @@ Nobody pushes contributions directly to `main`. The maintainer, [@calambrenet](h
 
 ## License
 
-By contributing, you agree that your contribution is licensed under the project's [AGPL-3.0 license](LICENSE).
+KeepWise is published under the [AGPL-3.0 license](LICENSE). Before a pull request can be merged, its author must accept the [Contributor License Agreement](CLA.md) by ticking the box in the pull request description.
+
+You keep the copyright of your work. The agreement lets HappyAndroids Software Labs S.L. distribute it under the AGPL-3.0 and also under other licenses, including commercial ones.
