@@ -1,6 +1,7 @@
 [tool.pytest.ini_options]
 addopts = "--ds=keepwise.settings.test"
 testpaths = ["tests", "apps"]
+python_files = ["test_*.py", "tests.py"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
